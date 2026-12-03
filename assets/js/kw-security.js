@@ -47,7 +47,7 @@
   }
   function rutaSistema(path) {
     return /^\/(hub|documentos|kwpremierweb)\//.test(path) ||
-      /^\/(activar-mfa|asesores|completar-registro|gps-publico|login|micrositio|perfil|portal|propiedad|propiedades|restablecer-password)\.html$/.test(path);
+      /^\/(activar-mfa|asesores|completar-registro|gps-publico|login|micrositio|perfil|portal|propiedad|propiedades|restablecer-password)(?:\.html)?$/.test(path);
   }
   window.kwDominios = Object.freeze({ app: KWEB_ORIGIN, publico: 'https://www.kwpremieroficial.com', activo: KWEB_ACTIVO, esKweb: esKweb });
   if (KWEB_ACTIVO && HOSTS_PREMIER.includes(location.hostname) && rutaSistema(location.pathname || '/')) {
@@ -58,6 +58,31 @@
       HOSTS_PREMIER.concat(HOSTS_KWEB).includes(location.hostname)) {
     location.replace('https://' + location.host + location.pathname + location.search + location.hash);
   }
+
+  // Canonical URLs and links on the two production sites.
+  if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(location.hostname)) {
+    function cleanUrl(value) {
+      var url = new URL(value, location.href);
+      if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(url.hostname)) url.pathname = url.pathname.replace(/\.html$/, '');
+      return url.href;
+    }
+    if (/\.html$/.test(location.pathname)) history.replaceState(history.state, '', cleanUrl(location.href));
+    function cleanLinks(root) {
+      root.querySelectorAll('a[href]').forEach(function (link) {
+        var raw = link.getAttribute('href');
+        if (!raw || !/\.html(?:[?#]|$)/.test(raw)) return;
+        var clean = cleanUrl(link.href);
+        if (clean !== link.href) link.href = clean;
+      });
+    }
+    function initCleanLinks() {
+      cleanLinks(document);
+      new MutationObserver(function () { cleanLinks(document); }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['href']});
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCleanLinks, {once:true});
+    else initCleanLinks();
+  }
+
   // Passed explicitly to Supabase, never patches the browser's global fetch.
   window.kwSecureFetch = function (input, init) {
     var metodo = String((init && init.method) || (input instanceof Request && input.method) || 'GET').toUpperCase();

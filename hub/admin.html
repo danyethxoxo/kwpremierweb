@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="preconnect" href="https://iloetojomzqtadkithtv.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="/assets/js/kw-security.js?v=20261120estable"></script>
+  <script src="/assets/js/kw-security.js?v=clean-urls-1"></script>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.0/dist/umd/supabase.js" integrity="sha384-xPW3QHswsICVC2mW6BFNwMbhpLkbZ133fKOhxNx3QGGgAOJfL3O9t8r2aWn1aez6" crossorigin="anonymous">
 <link rel="preload" as="script" href="/assets/js/kw-session.js?v=20261120estable">
 <link rel="preload" as="script" href="/assets/js/auth-guard.js?v=20261120estable">
@@ -1282,7 +1282,7 @@
 
   <header class="kw-header">
     <span class="kw-header-title" id="panel-title-header"></span>
-    <a href="../portal.html" class="back-btn">
+    <a href="../portal" class="back-btn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 12H5M12 5l-7 7 7 7"/>
       </svg>
@@ -1294,7 +1294,7 @@
     <div id="contenido-panel" class="kw-lateral-shell" style="display:none;">
       <aside class="kw-lateral" aria-label="Navegación del Panel Master">
         <div class="kw-lateral-cabecera">
-          <a class="kw-lateral-logo" href="/portal.html" aria-label="Ir al inicio del Hub">
+          <a class="kw-lateral-logo" href="/portal" aria-label="Ir al inicio del Hub">
             <img src="/assets/img/logo-kw-premier.png" alt="KW Premier">
           </a>
           <button type="button" class="kw-lateral-menu" id="panel-lateral-switch" data-kw-menu-principal aria-label="Cambiar a accesos rápidos" title="Cambiar a accesos rápidos" aria-pressed="false">
@@ -1309,8 +1309,8 @@
           <button type="button" data-panel="asesores">Asesores</button>
           <button type="button" data-panel="usuarios">Agregar usuarios</button>
           <button type="button" data-panel="documentos">Documentos</button>
-          <a class="kw-lateral-enlace" href="base-asesores.html">Base de datos</a>
-          <a class="kw-lateral-enlace" href="resenas.html">Reseñas</a>
+          <a class="kw-lateral-enlace" href="base-asesores">Base de datos</a>
+          <a class="kw-lateral-enlace" href="resenas">Reseñas</a>
         </nav>
       </aside>
       <div class="kw-lateral-principal">
@@ -1340,7 +1340,7 @@
               </button>
             </div>
           </div>
-          <a href="base-asesores.html?nuevo=1&v=20260917a" class="btn-nuevo-asesor" id="acceso-nuevo-asesor" style="display:none;">
+          <a href="base-asesores?nuevo=1&v=20260917a" class="btn-nuevo-asesor" id="acceso-nuevo-asesor" style="display:none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
             Nuevo Asesor
           </a>
@@ -1358,7 +1358,7 @@
 
         <button type="button" class="kw-tab" data-tab="creados">Documentos creados</button>
 
-        <a href="plantillas.html" class="btn-formatos" id="acceso-plantillas">
+        <a href="plantillas" class="btn-formatos" id="acceso-plantillas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Creador de formatos
         </a>
@@ -1548,7 +1548,7 @@
     </div>
 
     <div id="denegado" class="denegado" style="display:none;">
-      No tienes permiso para ver esta página. <a href="../portal.html">Regresar al hub</a>.
+      No tienes permiso para ver esta página. <a href="../portal">Regresar al hub</a>.
     </div>
   </main>
 
@@ -1896,7 +1896,7 @@
           <div class="kw-fila-cabeza">
             <span class="kw-fila-avatar">${avatar}</span>
             <span class="kw-fila-texto">
-              <a class="kw-fila-titulo usuario-nombre" href="../micrositio.html?id=${encodeURIComponent(u.id)}">${escapeHtml(nombreCompleto)}</a>
+              <a class="kw-fila-titulo usuario-nombre" href="../micrositio?id=${encodeURIComponent(u.id)}">${escapeHtml(nombreCompleto)}</a>
               <span class="kw-fila-sub">${escapeHtml(u.puesto || ROLE_LABELS[u.role] || u.role)}</span>
             </span>
             <span class="kw-fila-extra">
@@ -2299,7 +2299,7 @@
       const listo = d.estado === 'finalizado';
       const acciones = d.plantilla_id
         ? `<div class="kw-fila-acciones">
-            <a class="kw-fila-btn" href="../documentos/plantilla.html?id=${d.plantilla_id}&doc=${d.id}" target="_blank" rel="noopener">Ver</a>
+            <a class="kw-fila-btn" href="../documentos/plantilla?id=${d.plantilla_id}&doc=${d.id}" target="_blank" rel="noopener">Ver</a>
           </div>`
         : '';
       html += `<div class="kw-fila kw-aparece-fila" style="animation-delay:${Math.min(i * 25, 300)}ms">
@@ -3003,7 +3003,7 @@
       const usuario = usuariosCache.find(function (u) { return u.id === p.usuarioId; });
       const accion = usuario && puedeGestionarPagina(usuario)
         ? '<button type="button" class="asesor-menu-opcion" data-menu-usuario="' + escapeHtml(usuario.id) + '">' + ICONO_LAPIZ + 'Editar</button>'
-        : '<a class="asesor-menu-opcion" href="../micrositio.html?id=' + encodeURIComponent(p.usuarioId) + '">Ver perfil</a>';
+        : '<a class="asesor-menu-opcion" href="../micrositio?id=' + encodeURIComponent(p.usuarioId) + '">Ver perfil</a>';
       return '<div class="asesor-menu"><button type="button" class="asesor-menu-btn" aria-label="Acciones de ' + escapeHtml(p.nombre || 'usuario') + '" aria-expanded="false">&#8942;</button><div class="asesor-menu-lista">' + accion + '</div></div>';
     }
     const params = new URLSearchParams(p.id ? { id: p.id } : {
@@ -3013,7 +3013,7 @@
     return '<div class="asesor-menu">' +
       '<button type="button" class="asesor-menu-btn" aria-label="Acciones de ' + escapeHtml(p.nombre || 'asesor') + '" aria-expanded="false">⋮</button>' +
       '<div class="asesor-menu-lista">' +
-        '<a class="asesor-menu-opcion" href="base-asesores.html?' + escapeHtml(params.toString()) + '">' + ICONO_LAPIZ + (p.id ? 'Editar' : 'Completar ficha') + '</a>' +
+        '<a class="asesor-menu-opcion" href="base-asesores?' + escapeHtml(params.toString()) + '">' + ICONO_LAPIZ + (p.id ? 'Editar' : 'Completar ficha') + '</a>' +
         (p.id ? opcionBaja : '') +
       '</div></div>';
   }
@@ -4471,7 +4471,7 @@
   }
 </script>
 <script src="/assets/js/kw-asesores-excel.js?v=20261031excel"></script>
-<script src="/assets/js/drawer.js?v=20261124home1" data-menu="hub"></script>
+<script src="/assets/js/drawer.js?v=clean-urls-1" data-menu="hub"></script>
 <script src="/assets/js/kw-lateral.js?v=20261022qa"></script>
 <script src="/assets/js/kw-movil.js?v=20261120estable"></script>
 </body>

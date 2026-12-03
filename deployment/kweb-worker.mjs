@@ -7,14 +7,22 @@ export default {
       url.protocol = 'https:'; url.hostname = 'kweb.com.mx';
       return Response.redirect(url.href, 308);
     }
-    if (url.pathname === '/' || url.pathname === '/index.html') {
-      url.pathname = '/portal.html';
+    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/index') {
+      url.pathname = '/portal';
       return Response.redirect(url.href, 302);
     }
-    if (['/market-center.html', '/staff.html', '/resena.html'].includes(url.pathname)) {
+    if (/\.html$/.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/\.html$/, '');
+      return Response.redirect(url.href, 308);
+    }
+    if (['/market-center.html', '/staff.html', '/resena.html'].includes(url.pathname + '.html')) {
       return Response.redirect(PUBLIC_SITE + url.pathname + url.search + url.hash, 302);
     }
-    const upstream = await env.ASSETS.fetch(request);
+    // Resolve clean page URLs internally; assets retain their exact paths.
+    const assetUrl = new URL(url);
+    if (assetUrl.pathname.endsWith('/')) assetUrl.pathname += 'index.html';
+    else if (!assetUrl.pathname.split('/').pop().includes('.')) assetUrl.pathname += '.html';
+    const upstream = await env.ASSETS.fetch(new Request(assetUrl, request));
     const response = new Response(upstream.body, upstream);
     response.headers.set('Strict-Transport-Security', 'max-age=31536000');
     response.headers.set('X-Content-Type-Options', 'nosniff');

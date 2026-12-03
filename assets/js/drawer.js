@@ -90,8 +90,8 @@
   }
 
   function estaActivo(href) {
-    const ruta = location.pathname.replace(/\/+$/, '');
-    const objetivo = new URL(href, location.origin).pathname.replace(/\/+$/, '');
+    const ruta = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '');
+    const objetivo = new URL(href, location.origin).pathname.replace(/\.html$/, '').replace(/\/+$/, '');
     return ruta === objetivo || ruta.endsWith(objetivo);
   }
 
@@ -260,8 +260,8 @@
   }
 
   const esPublico = modo === 'publico';
-  const rutaPagina = location.pathname.replace(/\/+$/, '').toLowerCase();
-  const esInicioHub = /\/portal\.html$/.test(rutaPagina);
+  const rutaPagina = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '').toLowerCase();
+  const esInicioHub = /\/portal(?:\.html)?$/.test(rutaPagina);
   const esIndiceDocumentos = document.body.classList.contains('kw-indice-documentos') ||
     /\/documentos\/(acuerdos|contratos)(?:\/index\.html)?$/.test(rutaPagina);
   // El riel: en las pantallas de trabajo el menú deja de ser un panel que
