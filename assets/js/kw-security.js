@@ -59,6 +59,18 @@
     location.replace('https://' + location.host + location.pathname + location.search + location.hash);
   }
 
+  // Keep the post-login destination in this tab instead of exposing it in the URL.
+  if (/^\/login(?:\.html)?$/.test(location.pathname)) {
+    var loginParams = new URLSearchParams(location.search);
+    var loginDestination = loginParams.get('redirect');
+    if (loginDestination && /^\/(?![\/\\])/.test(loginDestination) && !/[\r\n\\]/.test(loginDestination)) {
+      try {
+        sessionStorage.setItem('kw-login-destination', loginDestination);
+        loginParams.delete('redirect');
+        history.replaceState(history.state, '', '/login' + (loginParams.toString() ? '?' + loginParams : '') + location.hash);
+      } catch (error) { /* Preserve the URL fallback when storage is unavailable. */ }
+    }
+  }
   // Canonical URLs and links on the two production sites.
   if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(location.hostname)) {
     function cleanUrl(value) {

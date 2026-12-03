@@ -112,7 +112,12 @@
     quitarAvisoConexion();
     document.documentElement.classList.remove('kw-auth-ok');
     var here = location.pathname + location.search;
-    location.replace(BASE_PATH + '/login.html?redirect=' + encodeURIComponent(here));
+    try {
+      sessionStorage.setItem('kw-login-destination', here);
+      location.replace(BASE_PATH + '/login');
+    } catch (error) {
+      location.replace(BASE_PATH + '/login?redirect=' + encodeURIComponent(here));
+    }
   }
 
   function marcarActividad() {

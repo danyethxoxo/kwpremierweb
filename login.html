@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <script src="/assets/js/kw-security.js?v=pretty-urls-2"></script>
+  <script src="/assets/js/kw-security.js?v=login-clean-3"></script>
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta charset="UTF-8" />
@@ -247,9 +247,11 @@
   function getRedirectTarget() {
     // El sitio se publica en / (GitHub Pages de proyecto).
     const params = new URLSearchParams(location.search);
-    const target = params.get('redirect') || '/portal.html';
+    let saved = '';
+    try { saved = sessionStorage.getItem('kw-login-destination') || ''; } catch (error) {}
+    const target = params.get('redirect') || saved || '/portal';
     // Nunca convertir el parametro de redireccion en un open redirect.
-    return /^\/(?!\/)/.test(target) && !/[\r\n]/.test(target) ? target : '/portal.html';
+    return /^\/(?![\/\\])/.test(target) && !/[\r\n\\]/.test(target) ? target.replace(/\.html(?=[?#]|$)/, '') : '/portal';
   }
 
   function activarMfaUrl() {
@@ -257,7 +259,7 @@
   }
 
   // Pantalla de carga: el mismo velo con el logo que usan las páginas
-  // con sesión (assets/js/auth-guard.js?v=20261030kwred). Aquí se repite porque el
+  // con sesión (assets/js/auth-guard.js?v=login-clean-3). Aquí se repite porque el
   // login no carga ese archivo - es la única pantalla sin sesión.
   function mostrarCargando() {
     if (document.getElementById('kw-cargando')) return;
