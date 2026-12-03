@@ -46,7 +46,7 @@
     else iniciarMarca();
   }
   function rutaSistema(path) {
-    return /^\/(hub|documentos|kwpremierweb)\//.test(path) ||
+    return /^\/(hub|documentos|kwpremierweb|propiedad|asesor)\//.test(path) ||
       /^\/(activar-mfa|asesores|completar-registro|gps-publico|login|micrositio|perfil|portal|propiedad|propiedades|restablecer-password)(?:\.html)?$/.test(path);
   }
   window.kwDominios = Object.freeze({ app: KWEB_ORIGIN, publico: 'https://www.kwpremieroficial.com', activo: KWEB_ACTIVO, esKweb: esKweb });
@@ -63,14 +63,30 @@
   if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(location.hostname)) {
     function cleanUrl(value) {
       var url = new URL(value, location.href);
-      if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(url.hostname)) url.pathname = url.pathname.replace(/\.html$/, '');
+      if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(url.hostname)) {
+        url.pathname = url.pathname.replace(/\.html$/, '');
+        // Tracking parameters are not part of the destination or referral.
+        Array.from(url.searchParams.keys()).forEach(function (key) {
+          if (/^utm_/i.test(key) || /^(fbclid|gclid|msclkid)$/i.test(key) || url.searchParams.get(key) === '') url.searchParams.delete(key);
+        });
+        var id = url.searchParams.get('id');
+        if (['/propiedad', '/micrositio'].includes(url.pathname) && /^[a-zA-Z0-9_-]+$/.test(id || '')) {
+          url.hostname = 'kweb.com.mx';
+          url.pathname = (url.pathname === '/micrositio' ? '/asesor/' : '/propiedad/') + id;
+          url.searchParams.delete('id');
+        }
+      }
       return url.href;
     }
-    if (/\.html$/.test(location.pathname)) history.replaceState(history.state, '', cleanUrl(location.href));
+    // Detail routes are redirected by the server before page scripts read their ID.
+    if (!['/propiedad', '/propiedad.html', '/micrositio', '/micrositio.html'].includes(location.pathname)) {
+      var canonical = cleanUrl(location.href);
+      if (canonical !== location.href) history.replaceState(history.state, '', canonical);
+    }
     function cleanLinks(root) {
       root.querySelectorAll('a[href]').forEach(function (link) {
         var raw = link.getAttribute('href');
-        if (!raw || !/\.html(?:[?#]|$)/.test(raw)) return;
+        if (!raw || /^(?:#|mailto:|tel:|javascript:)/i.test(raw)) return;
         var clean = cleanUrl(link.href);
         if (clean !== link.href) link.href = clean;
       });

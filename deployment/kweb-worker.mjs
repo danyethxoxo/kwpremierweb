@@ -18,9 +18,18 @@ export default {
     if (['/market-center.html', '/staff.html', '/resena.html'].includes(url.pathname + '.html')) {
       return Response.redirect(PUBLIC_SITE + url.pathname + url.search + url.hash, 302);
     }
+    // Canonical detail routes preserve functional parameters.
+    if (['/propiedad', '/micrositio'].includes(url.pathname) && /^[a-zA-Z0-9_-]+$/.test(url.searchParams.get('id') || '')) {
+      const id = url.searchParams.get('id');
+      url.pathname = (url.pathname === '/micrositio' ? '/asesor/' : '/propiedad/') + id;
+      url.searchParams.delete('id');
+      return Response.redirect(url.href, 308);
+    }
     // Resolve clean page URLs internally; assets retain their exact paths.
     const assetUrl = new URL(url);
-    if (assetUrl.pathname.endsWith('/')) assetUrl.pathname += 'index.html';
+    if (/^\/propiedad\/[a-zA-Z0-9_-]+$/.test(assetUrl.pathname)) assetUrl.pathname = '/propiedad.html';
+    else if (/^\/asesor\/[a-zA-Z0-9_-]+$/.test(assetUrl.pathname)) assetUrl.pathname = '/micrositio.html';
+    else if (assetUrl.pathname.endsWith('/')) assetUrl.pathname += 'index.html';
     else if (!assetUrl.pathname.split('/').pop().includes('.')) assetUrl.pathname += '.html';
     const upstream = await env.ASSETS.fetch(new Request(assetUrl, request));
     const response = new Response(upstream.body, upstream);

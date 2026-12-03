@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <script src="/assets/js/kw-security.js?v=clean-urls-1"></script>
+  <script src="/assets/js/kw-security.js?v=pretty-urls-2"></script>
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta charset="UTF-8" />
@@ -499,7 +499,7 @@
     'Asesor inmobiliario en KW Premier. Te ayudo a comprar, vender o rentar con ' +
     'acompañamiento en cada paso.';
 
-  var id = new URLSearchParams(location.search).get('id');
+  var id = new URLSearchParams(location.search).get('id') || decodeURIComponent((location.pathname.match(/^\/asesor\/([a-zA-Z0-9_-]+)$/) || [])[1] || '');
   // El botón de enviar dobla como botón de WhatsApp cuando el asesor
   // tiene uno; pintarPerfil() la llena, conectarFormulario() la usa.
   var waLinkActual = null;
