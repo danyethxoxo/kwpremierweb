@@ -96,7 +96,9 @@
       if (canonical !== location.href) history.replaceState(history.state, '', canonical);
     }
     function cleanLinks(root) {
-      root.querySelectorAll('a[href]').forEach(function (link) {
+      var links = Array.from(root.querySelectorAll('a[href]'));
+      if (root.matches && root.matches('a[href]')) links.unshift(root);
+      links.forEach(function (link) {
         var raw = link.getAttribute('href');
         if (!raw || /^(?:#|mailto:|tel:|javascript:)/i.test(raw)) return;
         var clean = cleanUrl(link.href);
@@ -105,7 +107,20 @@
     }
     function initCleanLinks() {
       cleanLinks(document);
-      new MutationObserver(function () { cleanLinks(document); }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['href']});
+      var pendingRoots = new Set();
+      var frame = 0;
+      new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          if (record.type === 'attributes') pendingRoots.add(record.target);
+          else record.addedNodes.forEach(function (node) { if (node.nodeType === 1) pendingRoots.add(node); });
+        });
+        if (!pendingRoots.size || frame) return;
+        frame = requestAnimationFrame(function () {
+          frame = 0;
+          var roots = Array.from(pendingRoots); pendingRoots.clear();
+          roots.forEach(function (root) { if (root.isConnected) cleanLinks(root); });
+        });
+      }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['href']});
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCleanLinks, {once:true});
     else initCleanLinks();
