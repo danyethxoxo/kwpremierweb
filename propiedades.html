@@ -1926,7 +1926,7 @@
         var opciones = Array.from(colonias.entries()).sort(function (a, b) { return a[1].colonia.localeCompare(b[1].colonia, 'es'); });
         var fragmento = document.createDocumentFragment();
         fragmento.appendChild(new Option(textoVacio, ''));
-        if (normalizarTexto(contexto.estado).trim() === 'ciudad de mexico' && normalizarTexto(contexto.municipio).trim() === 'benito juarez') {
+        if ((!contexto.estado || normalizarTexto(estadoCanonico(contexto.estado)).trim() === 'ciudad de mexico') && (!contexto.municipio || normalizarTexto(contexto.municipio).trim() === 'benito juarez')) {
           fragmento.appendChild(new Option('Del Valle (todas)', 'grupo:del-valle-bj'));
         }
         opciones.forEach(function (entrada) {
@@ -2251,6 +2251,13 @@
     if(evento && evento.type==='change' && idsMultiples.includes(id)) {
       var select=evento.target,valor=select.value;
       if(valor){
+        if (id === 'f-colonia' && valor === 'grupo:del-valle-bj') {
+          seleccionesMultiples['f-estado'] = [{valor:'Ciudad de México',texto:'Ciudad de México'}];
+          seleccionesMultiples['f-municipio'] = [{valor:'Benito Juárez',texto:'Benito Juárez'}];
+          pintarEtiquetasFiltro('f-estado'); pintarEtiquetasFiltro('f-municipio');
+          ponerFiltroRelacionado('f-estado',''); ponerFiltroRelacionado('f-municipio','');
+          refrescarRelacionado('f-municipio');
+        }
         var normalizado=id==='f-colonia'?(ubicacionColonia(valor) || {}).colonia || valor:valor;
         var opciones=seleccionesMultiples[id] || [];
         if(!opciones.some(function(o){return o.valor===normalizado;}))opciones.push({valor:normalizado,texto:select.selectedOptions[0].textContent});
