@@ -1,0 +1,5 @@
+﻿import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs';
+const context={window:{}};vm.runInNewContext(fs.readFileSync('assets/js/kw-resultados-zona.js','utf8'),context);const api=context.window.kwResultadosZona;
+test('zone query loads beyond twenty including last partial batch',async()=>{const calls=[];const rows=await api.cargarTodas(Array.from({length:20},(_,id)=>({id})),47,20,async page=>{calls.push(page);return {data:Array.from({length:page===2?20:7},(_,n)=>({id:(page-1)*20+n}))}},()=>true);assert.equal(rows.length,47);assert.deepEqual(calls,[2,3]);assert.equal(new Set(rows.map(r=>r.id)).size,47)});
+test('plain inventory stays paginated and selected zone is unlimited',()=>{assert.equal(api.porZona({}),false);assert.equal(api.porZona({colonia:['Del Valle Norte']}),true);assert.equal(api.porZona({texto:'del valle cdmx'}),true)});
+test('superseded zone query does not request additional pages',async()=>{await assert.rejects(api.cargarTodas([1],40,20,()=>{throw Error('should not request')},()=>false),/Solicitud sustituida/)});

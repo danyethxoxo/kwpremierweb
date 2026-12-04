@@ -612,6 +612,7 @@
 <script src="/assets/js/kw-busqueda-ia.js?v=20261110ia1"></script>
 <script src="/assets/js/kw-busqueda-tolerante.js?v=20261111presupuesto"></script>
 <script src="/assets/js/kw-buscador-inteligente.js?v=20261111presupuesto"></script>
+<script src="/assets/js/kw-resultados-zona.js?v=1"></script>
 <script src="/assets/js/kw-busqueda-portal.js?v=20261110portal"></script>
 </head>
 <body>
@@ -2100,7 +2101,7 @@
       (paginaActual === totalPaginas ? ' disabled' : '') + '>Siguiente</button></nav>';
   }
 
-  function renderizarPaginaServidor(filas, total) {
+  function renderizarPaginaServidor(filas, total, sinPaginacion) {
     var lista = document.getElementById('lista');
     propiedadesPaginaActual = Object.create(null);
     var totalPaginas = total ? Math.ceil(total / PROPIEDADES_POR_PAGINA) : 0;
@@ -2114,7 +2115,7 @@
       lista.innerHTML = '<div class="estado-msg">No encontramos propiedades con esos filtros.</div>';
       return;
     }
-    lista.innerHTML = filas.map(tarjeta).join('') + renderPaginacionServidor(totalPaginas);
+    lista.innerHTML = filas.map(tarjeta).join('') + (sinPaginacion ? '' : renderPaginacionServidor(totalPaginas));
     actualizarControlesTitulo();
     programarPrecalentamientoImagenes();
   }
@@ -2122,7 +2123,9 @@
   async function cargarPaginaServidor(numero) {
     var lista = document.getElementById('lista');
     var conteo = document.getElementById('conteo');
-    var paginaSolicitada = Math.max(1, Number(numero) || 1);
+    var filtrosConsulta = filtrosServidorActuales();
+    var mostrarTodasZona = window.kwResultadosZona.porZona(filtrosConsulta);
+    var paginaSolicitada = mostrarTodasZona ? 1 : Math.max(1, Number(numero) || 1);
     var paginaAnterior = paginaActual;
     var tieneTarjetasAnteriores = !!lista.querySelector('.prop-card');
     if (controladorCargaServidor) controladorCargaServidor.abort();
@@ -2138,7 +2141,7 @@
       cargarSitioAsesor().then(actualizarEnlacesSitio).catch(function () {
         mostrarEstadoSitio('No se pudieron cargar tus datos de contacto. Puedes reintentarlo desde tu perfil.', true);
       });
-      var respuesta = await consultaPaginaServidor(paginaSolicitada, filtrosServidorActuales());
+      var respuesta = await consultaPaginaServidor(paginaSolicitada, filtrosConsulta);
       if (solicitud !== solicitudPaginaServidor) return;
       if (respuesta.error) throw respuesta.error;
       var filas = respuesta.data || [];
