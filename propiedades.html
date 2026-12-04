@@ -612,6 +612,7 @@
 <script src="/assets/js/kw-busqueda-ia.js?v=20261110ia1"></script>
 <script src="/assets/js/kw-busqueda-tolerante.js?v=20261111presupuesto"></script>
 <script src="/assets/js/kw-buscador-inteligente.js?v=20261111presupuesto"></script>
+<script src="/assets/js/kw-catalogos-rapidos.js?v=1"></script>
 <script src="/assets/js/kw-resultados-zona.js?v=1"></script>
 <script src="/assets/js/kw-busqueda-portal.js?v=20261110portal"></script>
 </head>
@@ -1885,6 +1886,10 @@
     return actuales;
   }
 
+  var consultarCatalogoRapido = window.kwCatalogosRapidos.crear(function (parametros) {
+    return sb.rpc('propiedades_inventario_catalogo', parametros);
+  }, function (valor) { return normalizarTexto(estadoCanonico(valor)).trim(); });
+
   async function cargarCatalogoServidor(id, campo, version) {
     var revision = (versionesCatalogoRelacionado[id] || 0) + 1;
     versionesCatalogoRelacionado[id] = revision;
@@ -1896,7 +1901,7 @@
     var colonias = new Map();
     if (select) select.setAttribute('aria-busy', 'true');
 
-    var respuesta = await sb.rpc('propiedades_inventario_catalogo', {
+    var respuesta = await consultarCatalogoRapido({
       p_campo: campo, p_mc: contexto.mc || null,
       p_estado: contexto.estado || null, p_municipio: contexto.municipio || null
     });
