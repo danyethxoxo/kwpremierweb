@@ -2152,7 +2152,13 @@
         return;
       }
       totalResultados = total;
-      renderizarPaginaServidor(filas, total);
+      if (mostrarTodasZona && filas.length < total) {
+        filas = await window.kwResultadosZona.cargarTodas(filas, total, PROPIEDADES_POR_PAGINA,
+          function (pagina) { return consultaPaginaServidor(pagina, filtrosConsulta); },
+          function () { return solicitud === solicitudPaginaServidor; });
+        if (solicitud !== solicitudPaginaServidor) return;
+      }
+      renderizarPaginaServidor(filas, total, mostrarTodasZona);
     } catch (error) {
       if (solicitud !== solicitudPaginaServidor) return;
       ocultarCargadorPropiedades();
