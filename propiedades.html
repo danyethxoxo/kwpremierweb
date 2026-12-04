@@ -612,7 +612,7 @@
 <script src="/assets/js/kw-busqueda-ia.js?v=20261110ia1"></script>
 <script src="/assets/js/kw-busqueda-tolerante.js?v=20261111presupuesto"></script>
 <script src="/assets/js/kw-buscador-inteligente.js?v=20261111presupuesto"></script>
-<script src="/assets/js/kw-catalogos-rapidos.js?v=1"></script>
+<script src="/assets/js/kw-catalogos-rapidos.js?v=2"></script>
 <script src="/assets/js/kw-resultados-zona.js?v=1"></script>
 <script src="/assets/js/kw-busqueda-portal.js?v=20261110portal"></script>
 </head>
@@ -1962,7 +1962,7 @@
 
   async function completarCiudadMunicipio(municipio, revision) {
     var estados = new Set();
-    var respuesta = await sb.rpc('propiedades_inventario_catalogo', {
+    var respuesta = await consultarCatalogoRapido({
       p_campo: 'estado', p_municipio: municipio
     });
     if (respuesta.error) throw respuesta.error;
@@ -1992,12 +1992,8 @@
   }
 
   function programarCargaCatalogosServidor() {
-    var iniciar = function () { cargarCatalogosServidor(); };
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(iniciar, { timeout: 2000 });
-    } else {
-      window.setTimeout(iniciar, 650);
-    }
+    // Start independent option catalogs immediately, without the idle delay.
+    cargarCatalogosServidor();
   }
 
   var revisionPrecalentamientoImagenes = 0;

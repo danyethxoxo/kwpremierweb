@@ -1,9 +1,16 @@
 ﻿(function(global){
  'use strict';
  function crear(consultar, normalizar, ahora){
-  var cache=new Map(), pendientes=new Map(), ttl=120000;
+  var cache=new Map(), pendientes=new Map(), ttl=300000;
   ahora=ahora||Date.now;
-  function contexto(p){return {p_campo:p.p_campo,p_mc:p.p_mc||null,p_estado:p.p_estado||null,p_municipio:p.p_municipio||null};}
+  function contexto(p){
+   var campo=p.p_campo;
+   // Each catalog only depends on the filters used by its server query.
+   return {p_campo:campo,
+    p_mc:campo==='asesor_nombre'?(p.p_mc||null):null,
+    p_estado:['municipio','colonia'].includes(campo)?(p.p_estado||null):null,
+    p_municipio:['estado','colonia'].includes(campo)?(p.p_municipio||null):null};
+  }
   return async function(parametros){
    var p=contexto(parametros),key=JSON.stringify(p),guardado=cache.get(key);
    if(guardado&&ahora()-guardado.fecha<ttl)return {data:guardado.data,error:null};
