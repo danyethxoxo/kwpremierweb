@@ -402,6 +402,7 @@
       var desplegar = agregarTexto(acciones,'button',!p.activo ? 'Búsqueda pausada' : listo ? fuertes + ' compatibles' + (alternativas ? ' · ' + alternativas + ' alternativas' : '') : errorMatches ? 'Reintentar' : ''); desplegar.type = 'button'; desplegar.className = 'btn-coincidencias'; desplegar.disabled = !listo && !errorMatches; desplegar.setAttribute('aria-expanded','false'); if (!listo && !errorMatches && p.activo) animacionCarga(desplegar,true);
       if(listo){desplegar.replaceChildren();agregarTexto(desplegar,'span',fuertes+' compatibles').className='cliente-compatibles-cantidad';if(alternativas)agregarTexto(desplegar,'span',alternativas+' alternativas').className='cliente-alternativas-cantidad';desplegar.setAttribute('aria-label',fuertes+' compatibles'+(alternativas?', '+alternativas+' alternativas':''));}
       var filaMatches = document.createElement('section'), celdaMatches = document.createElement('div'); filaMatches.className = 'comprador-coincidencias'; filaMatches.hidden = true; filaMatches.id = 'coincidencias-' + p.id; filaMatches.append(celdaMatches); fila.append(filaMatches); desplegar.setAttribute('aria-controls',filaMatches.id);
+      if (window.kwCompradorExterno) window.kwCompradorExterno.preparar(fila,acciones,p.id);
       var animacionPanel=null, cuadroPanel=0;
       function transicionPanel(abrir,inmediata) {
         var estilo=getComputedStyle(filaMatches),oculto=filaMatches.hidden;
