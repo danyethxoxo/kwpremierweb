@@ -65,8 +65,11 @@
   var imagen;try{imagen=new URL(d.imagen_url);if(imagen.protocol!=='https:'||imagen.username||imagen.password||imagen.port||imagen.searchParams.has('api_key')||!['serpapi.com','naventcdn.com','gstatic.com','googleusercontent.com'].some(h=>imagen.hostname===h||imagen.hostname.endsWith('.'+h)))imagen=null;}catch{imagen=null;}
   if(imagen){var img=nodo('img');img.src=imagen.href;img.alt=d.titulo||'';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=function(){img.remove();link.append(nodo('span','Foto no disponible'));};link.append(img);}else link.append(nodo('span','Foto no disponible'));
   var marca=nodo('span','','match-origen-i24'),logo=nodo('img');logo.src='/assets/img/portales-inmuebles24.png';logo.alt='Inmuebles24';marca.append(logo);foto.append(link,marca);
+  if(['venta','renta'].includes(d.operacion))foto.append(nodo('span',d.operacion==='renta'?'Renta':'Venta','match-badge'));
   var body=nodo('div','','match-body'),titulo=nodo('a',d.titulo||'Ver anuncio','match-titulo');titulo.href=u.href;titulo.target='_blank';titulo.rel='noopener noreferrer';titulo.title=d.titulo||'Ver anuncio';
-  body.append(nodo('div','Precio a consultar','match-precio'),titulo,nodo('p',d.resumen||'Consulta las características en el anuncio.','match-datos match-resumen-i24'),nodo('div','Disponibilidad por confirmar','match-pie'));
+  var precio=Number(d.precio)>0?new Intl.NumberFormat('es-MX',{style:'currency',currency:d.moneda==='USD'?'USD':'MXN',maximumFractionDigits:0}).format(d.precio)+(d.moneda==='USD'?' USD':''):'Precio a consultar';
+  var caracteristicas=[Number(d.recamaras)>0?d.recamaras+' rec.':'',Number(d.banos)>0?d.banos+' baños':'',Number(d.estacionamientos)>0?d.estacionamientos+' estac.':'',Number(d.superficie_m2)>0?d.superficie_m2+' m²':''].filter(Boolean).join(' · ');
+  body.append(nodo('div',precio,'match-precio'),titulo,nodo('div',d.ubicacion||'','match-ubic'),nodo('div',caracteristicas||'Características por confirmar','match-datos'),nodo('div','Disponibilidad por confirmar','match-pie'));
   var ver=nodo('a','Ver en Inmuebles24','match-ver');ver.href=u.href;ver.target='_blank';ver.rel='noopener noreferrer';body.append(ver);frente.append(foto,body);card.append(frente);padre.append(card);
  },configurar:configurar};
  if(document.documentElement.classList.contains('kw-auth-ok'))iniciar();else window.addEventListener('kw-auth-ready',iniciar,{once:true});

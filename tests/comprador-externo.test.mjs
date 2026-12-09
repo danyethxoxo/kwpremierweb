@@ -45,6 +45,20 @@ test('la conexion verifica la cuenta y no devuelve correo ni clave del proveedor
  assert.equal(validado,undefined);
  await assert.rejects(()=>core.validarCuenta('test',async()=>Response.json({error:'Invalid API key'})));
 });
+test('separa datos explicitos del resumen sin inferir precios ni resolver valores ambiguos',()=>{
+ const d=core.detallesAnuncio('Casa en venta','Casa · 342m² · 4 recámaras · 2 estacionamientos venta MN 16,800,000 … 3 baños 2 estac.');
+ assert.deepEqual(d,{precio:16800000,moneda:'MXN',recamaras:4,banos:3,estacionamientos:2,superficie_m2:342,operacion:'venta'});
+ const incompleto=core.detallesAnuncio('Departamento','Cuenta con 141 m2 y 12 m2 de balcón. Tiene 3 recámaras.');
+ assert.equal(incompleto.precio,null);assert.equal(incompleto.superficie_m2,141);assert.equal(incompleto.recamaras,3);assert.equal(incompleto.banos,null);
+ assert.equal(core.detallesAnuncio('Casa','Cuota: MN 4,500').precio,null);
+ assert.equal(core.detallesAnuncio('Casa','Mantenimiento MN 4,500').precio,null);
+ assert.equal(core.detallesAnuncio('Casa','Desde MN 4,500,000').precio,null);
+ assert.equal(core.detallesAnuncio('Casa','Venta $ 6,500,000').precio,6500000);
+ assert.equal(core.detallesAnuncio('Casa','Venta $ 6,500,000').moneda,null);
+ assert.equal(core.detallesAnuncio('Casa','Venta US$ 500,000').moneda,'USD');
+ assert.equal(core.detallesAnuncio('Casa','2 recámaras o 3 recámaras, 1/2 baño').recamaras,null);
+ assert.equal(core.detallesAnuncio('Casa','2 recámaras o 3 recámaras, 1/2 baño').banos,null);
+});
 
 test('persistencia: cuota atomica, 24 horas, resultados anteriores, revisiones y aislamiento',async()=>{
  const db=new PGlite();

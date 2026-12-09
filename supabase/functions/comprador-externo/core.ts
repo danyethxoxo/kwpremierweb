@@ -33,6 +33,25 @@ export function imagenAnuncio(v: unknown): string | null {
   return u.href;
  }catch{return null;}
 }
+export function detallesAnuncio(titulo: unknown,resumen: unknown): Record<string,unknown> {
+ const s=texto(resumen,700), t=texto(titulo,220), contenido=t+' '+s;
+ function conteo(unidad:string):number|null {
+  const valores=[...contenido.matchAll(new RegExp('(?<![\\d.,/])([1-9]\\d?)\\s*(?:'+unidad+')\\b','gi'))].map(m=>Number(m[1]));
+  const distintos=[...new Set(valores)];return distintos.length===1?distintos[0]:null;
+ }
+ const precios=[...s.matchAll(/(?:\b(MN|MXN|USD|US\$)|([$]))\s*\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{4,}(?:\.\d{1,2})?)(?![\d,])/gi)]
+  .filter(m=>!/(?:mantenimiento|cuota|enganche|anticipo|desde)\s*[:.]?\s*$/i.test(s.slice(Math.max(0,m.index!-30),m.index)))
+  .map(m=>({precio:Number(m[3].replace(/,/g,'')),moneda:m[1]?/^US/i.test(m[1])?'USD':'MXN':null}));
+ const distintos=[...new Map(precios.map(p=>[p.moneda+':'+p.precio,p])).values()];
+ const areas=[...s.matchAll(/(?<![\d.,])([1-9]\d*(?:\.\d+)?)\s*m(?:²|2)(?!\d)/gi)]
+  .filter(m=>!/^\s*(?:de\s+)?(?:balc[oó]n|terraza|jard[ií]n|patio|roof)/i.test(s.slice(m.index!+m[0].length)))
+  .map(m=>Number(m[1]));
+ const areasUnicas=[...new Set(areas)];
+ return {precio:distintos.length===1?distintos[0].precio:null,moneda:distintos.length===1?distintos[0].moneda:null,
+  recamaras:conteo('rec[aá]maras?|rec[.]?'),banos:conteo('ba[nñ]os?'),estacionamientos:conteo('estacionamientos?|estac[.]?'),
+  superficie_m2:areasUnicas.length===1?areasUnicas[0]:null,
+  operacion:/\brenta\b/i.test(t)&&! /\bventa\b/i.test(t)?'renta':/\bventa\b/i.test(t)&&! /\brenta\b/i.test(t)?'venta':null};
+}
 export function resultados(respuestas: unknown[]): Record<string, unknown>[] {
  const vistos=new Set<string>(), salida:Record<string,unknown>[]=[];
  for(const respuesta of respuestas){
@@ -42,7 +61,7 @@ export function resultados(respuestas: unknown[]): Record<string, unknown>[] {
    if(!url||vistos.has(url))continue;
    const titulo=texto(x.title,220);if(!titulo)continue;
    vistos.add(url);salida.push({url,titulo,resumen:texto(x.snippet,700),imagen_url:imagenAnuncio(x.thumbnail)||imagenAnuncio(x.original_image),fuente:'Inmuebles24',
-    orden:salida.length,verificado:false,precio:null,moneda:null});
+    orden:salida.length,verificado:false,...detallesAnuncio(titulo,x.snippet)});
    if(salida.length===10)return salida;
   }
  }

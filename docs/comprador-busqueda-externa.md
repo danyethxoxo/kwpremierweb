@@ -10,6 +10,8 @@ Las nuevas busquedas conservan thumbnail u original_image del resultado organico
 
 Cada usuario solo puede consultar sus propios perfiles, incluso mediante la API. Solo se envian requisitos del inmueble, nunca nombres, correos, telefonos ni notas del cliente.
 
+La tarjeta coloca el precio y las caracteristicas en los mismos campos visuales de KW. Extrae unicamente valores explicitos del resumen, con moneda MN/MXN/USD para precios y unidades para recamaras, banos, estacionamientos y superficie. Omite datos ambiguos, cuotas, anticipos y precios desde. No presenta el resumen como descripcion de caracteristicas. Los datos faltantes siguen pendientes de confirmar; el buscador no garantiza fichas completas ni sustituye una integracion autorizada con el portal.
+
 La cuota compartida es de 240 solicitudes por mes calendario UTC. Se reserva antes de cada peticion y no hay reintentos automaticos del proveedor. Al agotarse se detiene la busqueda externa; KW sigue funcionando. El limite y periodo del proveedor tambien aplican. Abrir tarjetas solo lee la cache. Los fallos conservan resultados anteriores.
 
 Activacion: Perfil comprador, icono Busqueda externa, conectar una clave SerpApi valida y activar. Sin clave no se realizan busquedas. La cola existente tambien se procesara al activar; con muchos perfiles la cuota gratuita puede agotarse pronto.

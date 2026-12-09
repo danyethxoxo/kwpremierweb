@@ -21,12 +21,15 @@ test('piloto conecta con campo seguro y muestra resultados en desktop y movil si
   await page.getByRole('button',{name:'Guardar',exact:true}).click();
   await page.waitForFunction(()=>window.guardado?.activo===true);
   assert.equal(await page.locator('.comprador-externo-modal').count(),0);
-  await page.evaluate(()=>{resultados=[{url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',encontrado_at:'2026-12-09T18:00:00Z',datos:{titulo:'<img src=x onerror=alert(1)> Casa de prueba',resumen:'Dos recamaras. Precio por confirmar.'}},{url:'javascript:alert(1)',datos:{titulo:'Falso'}}];});
+  await page.evaluate(()=>{resultados=[{url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',encontrado_at:'2026-12-09T18:00:00Z',datos:{titulo:'<img src=x onerror=alert(1)> Casa de prueba',resumen:'Texto de Google que no debe aparecer como descripcion',precio:16800000,moneda:'MXN',recamaras:4,banos:3,estacionamientos:2,superficie_m2:342,operacion:'venta'}},{url:'javascript:alert(1)',datos:{titulo:'Falso'}}];});
   await page.reload();await preparar(page);
-  await page.evaluate(()=>{config={configurado:true,activo:true,cuota:240,usadas:2};resultados=[{url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',encontrado_at:'2026-12-09T18:00:00Z',datos:{titulo:'<img src=x onerror=alert(1)> Casa de prueba',resumen:'Dos recamaras. Precio por confirmar.'}}];});
+  await page.evaluate(()=>{config={configurado:true,activo:true,cuota:240,usadas:2};resultados=[{url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',encontrado_at:'2026-12-09T18:00:00Z',datos:{titulo:'<img src=x onerror=alert(1)> Casa de prueba',resumen:'Texto de Google que no debe aparecer como descripcion',precio:16800000,moneda:'MXN',recamaras:4,banos:3,estacionamientos:2,superficie_m2:342,operacion:'venta'}}];});
   await page.evaluate(()=>{document.getElementById('perfil').hidden=false;abrirExterno();});await page.locator('.comprador-externo-card').waitFor();
   assert.equal(await page.locator('.comprador-externo-card .match-foto > a img').count(),0);
   assert.equal(await page.locator('.match-origen-i24 img').getAttribute('alt'),'Inmuebles24');
+  assert.match(await page.locator('.match-precio').textContent(),/16,800,000/);
+  assert.equal(await page.locator('.match-datos').textContent(),'4 rec. · 3 baños · 2 estac. · 342 m²');
+  assert.equal(await page.locator('.comprador-externo-card').getByText('Texto de Google que no debe aparecer como descripcion',{exact:true}).count(),0);
   assert.equal(await page.locator('.comprador-externo-card .match-titulo').getAttribute('href'),'https://www.inmuebles24.com/propiedades/casa-12345678.html');
   fs.mkdirSync(new URL('artifacts/comprador-externo/',root),{recursive:true});
   for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:new URL('artifacts/comprador-externo/perfil-'+width+'.png',root).pathname.replace(/^\/(\w:)/,'$1'),fullPage:true});}
