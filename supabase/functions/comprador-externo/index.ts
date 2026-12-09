@@ -1,6 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.117.0';
 import {secureServe} from '../_shared/security.ts';
-import {buscarGoogle,consultas,resultados,validarCuenta} from './core.ts';
+import {buscarGoogle,consultas,resultados,validarCuenta,cumplePerfil} from './core.ts';
 
 const webhook=Deno.env.get('WEBHOOK_SECRET');
 secureServe({name:'comprador-externo',auth:req=>req.headers.has('x-webhook-secret')?'service':'user',maxBytes:4096,userLimit:30},async(req,context)=>{
@@ -17,7 +17,15 @@ secureServe({name:'comprador-externo',auth:req=>req.headers.has('x-webhook-secre
   if(!servicio){
    if(body.accion==='estado'){
     if(body.perfil_id&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.perfil_id))return Response.json({error:'Perfil invalido'},{status:400});
-    return Response.json(await rpc('estado',context.userId!,body.perfil_id||null));
+    const estado=await rpc('estado',context.userId!,body.perfil_id||null);
+    if(body.perfil_id){
+     const perfil=await admin.from('perfiles_comprador').select('precio_min,precio_max,moneda,operacion').eq('id',body.perfil_id).eq('asesor_id',context.userId!).single();
+     if(perfil.error||!perfil.data)throw new Error('Perfil no disponible');
+     const guardados=Array.isArray(estado.resultados)?estado.resultados:[];
+     estado.resultados=guardados.filter((r:{datos:Record<string,unknown>})=>cumplePerfil(r.datos||{},perfil.data));
+     estado.descartados_presupuesto=guardados.length-estado.resultados.length;
+    }
+    return Response.json(estado);
    }
    if(body.accion==='configurar'){
     const estado=await rpc('estado',context.userId!);
@@ -41,7 +49,7 @@ secureServe({name:'comprador-externo',auth:req=>req.headers.has('x-webhook-secre
     if(!permiso.permitido){await rpc('terminar',null,job.perfil_id,{...identidad,estado:'limite'});return Response.json({ok:true,procesados:0,limite:true});}
     respuestas.push(await buscarGoogle(permiso.clave,q));
    }
-   const fin=await rpc('terminar',null,job.perfil_id,{...identidad,estado:'listo',resultados:resultados(respuestas)});
+   const fin=await rpc('terminar',null,job.perfil_id,{...identidad,estado:'listo',resultados:resultados(respuestas).filter(d=>cumplePerfil(d,job.criterios))});
    return Response.json({ok:true,procesados:fin.obsoleto?0:1});
   }catch{
    await rpc('terminar',null,job.perfil_id,{...identidad,estado:'error'});

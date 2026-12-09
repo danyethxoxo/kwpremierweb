@@ -41,7 +41,7 @@
    if(e.proxima_revision&&e.intento_at)caja.append(nodo('p','Próxima revisión: '+fecha(e.proxima_revision),'comprador-externo-nota'));
    if(!r.configurado&&r.administrador){var conectar=nodo('button','Conectar SerpApi','btn-modal-confirmar');conectar.type='button';conectar.onclick=configurar;caja.append(conectar);}
    var filas=Array.isArray(r.resultados)?r.resultados:[];
-   if(e.estado==='listo'&&!filas.length)caja.append(nodo('p','No se encontraron anuncios de Inmuebles24 en esta búsqueda.','comprador-externo-nota'));
+   if(e.estado==='listo'&&!filas.length)caja.append(nodo('p','No hay anuncios de Inmuebles24 con precio, moneda y operación identificados que cumplan tu presupuesto.','comprador-externo-nota'));
    if(caja._resultados)caja._resultados(filas);
    if(r.configurado&&r.activo&&['pendiente','procesando'].includes(e.estado)&&(intento||0)<6){clearTimeout(caja._revision);caja._revision=setTimeout(function(){if(caja.isConnected&&!caja.parentElement.hidden)cargar(caja,id,true,(intento||0)+1);},45000);}
   }catch(error){aviso.textContent=error.message;var reintentar=nodo('button','Reintentar','btn-modal-cancelar');reintentar.type='button';reintentar.onclick=()=>cargar(caja,id);caja.append(reintentar);}

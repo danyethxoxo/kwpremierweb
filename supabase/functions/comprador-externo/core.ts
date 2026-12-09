@@ -9,7 +9,8 @@ export function consultas(c: Criterios): string[] {
  const colonias=Array.isArray(c.colonias_seleccionadas)?c.colonias_seleccionadas.map(x=>texto((x as Record<string,unknown>)?.colonia,80)).filter(Boolean):[];
  const zonas=colonias.length?colonias:municipios.length?municipios:c.municipio?[texto(c.municipio,80)]:[estado];
  const tipos=lista(c.tipos), operacion=c.operacion==='renta'?'renta':'venta';
- const fijo=['site:inmuebles24.com/propiedades/',tipos[0]||'inmueble',operacion,estado];
+ const presupuesto=Number(c.precio_max)>0?'hasta '+Number(c.precio_max)+' '+(c.moneda==='USD'?'USD':'MXN'):'';
+ const fijo=['site:inmuebles24.com/propiedades/',tipos[0]||'inmueble',operacion,estado,presupuesto];
  const requisitos=[Number(c.recamaras_min)>0?Number(c.recamaras_min)+' recámaras':'',
   Number(c.estacionamientos_min)>0?Number(c.estacionamientos_min)+' estacionamientos':''];
  // Dos estrategias complementarias. El presupuesto no es un filtro fiable en texto libre.
@@ -18,6 +19,14 @@ export function consultas(c: Criterios): string[] {
   ['site:inmuebles24.com/propiedades/',tipos[1]||tipos[0]||'inmueble',operacion,estado,zonas[1]||zonas[0],
    Number(c.precio_max)>0?'hasta '+Number(c.precio_max)+' '+(c.moneda==='USD'?'USD':'MXN'):''].filter(Boolean).join(' '),
  ])].slice(0,2);
+}
+export function cumplePerfil(d:Record<string,unknown>,c:Criterios):boolean {
+ const precio=Number(d.precio),maximo=Number(c.precio_max),minimo=c.precio_min==null?0:Number(c.precio_min);
+ if(!Number.isFinite(precio)||precio<=0||!Number.isFinite(maximo)||maximo<=0||!Number.isFinite(minimo)||minimo<0)return false;
+ if(precio>maximo||precio<minimo)return false;
+ if(!['MXN','USD'].includes(String(c.moneda))||d.moneda!==c.moneda)return false;
+ if(!['venta','renta'].includes(String(c.operacion))||d.operacion!==c.operacion)return false;
+ return true;
 }
 export function urlAnuncio(v: unknown): string | null {
  try { const u=new URL(String(v));

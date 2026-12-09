@@ -27,6 +27,33 @@ test('deduplica anuncios y rechaza dominios falsos, indices, redirecciones y con
  assert.equal(rows.length,1);assert.equal(rows[0].url,'https://www.inmuebles24.com/propiedades/departamento-12345678.html');
  assert.equal(rows[0].titulo,'Departamento');assert.equal(rows[0].precio,null);assert.equal(rows[0].verificado,false);
 });
+test('presupuesto estricto: 20000 acepta el limite y rechaza excesos, divisas, operaciones y datos desconocidos',()=>{
+ const perfil={precio_max:20000,precio_min:null,moneda:'MXN',operacion:'renta'};
+ const base={precio:20000,moneda:'MXN',operacion:'renta'};
+ assert.equal(core.cumplePerfil(base,perfil),true);
+ assert.equal(core.cumplePerfil({...base,precio:19999},perfil),true);
+ for(const precio of [20000.01,25000,200000,null,undefined,NaN,Infinity,0,-1])assert.equal(core.cumplePerfil({...base,precio},perfil),false);
+ assert.equal(core.cumplePerfil({...base,moneda:'USD'},perfil),false);
+ assert.equal(core.cumplePerfil({...base,moneda:null},perfil),false);
+ assert.equal(core.cumplePerfil({...base,operacion:'venta'},perfil),false);
+ assert.equal(core.cumplePerfil({...base,operacion:null},perfil),false);
+ assert.equal(core.cumplePerfil({...base,precio:15000},{...perfil,precio_min:18000}),false);
+ const qs=core.consultas({...perfil,estado:'Ciudad de México',tipos:['Departamento']});
+ assert.ok(qs.every(q=>q.includes('20000 MXN')));
+});
+test('la API vuelve a filtrar la cache con el presupuesto del servidor y conserva el control de propietario',async()=>{
+ const codigo=fs.readFileSync(new URL('../supabase/functions/comprador-externo/index.ts',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
+ let handler,perfilLeido=false,denegar=false;
+ const guardados=[{datos:{precio:20000,moneda:'MXN',operacion:'renta'}},{datos:{precio:25000,moneda:'MXN',operacion:'renta'}},{datos:{precio:null,moneda:'MXN',operacion:'renta'}},{datos:{precio:10000,moneda:'USD',operacion:'renta'}}];
+ const admin={rpc:async()=>denegar?{error:{message:'No autorizado'}}:{data:{resultados:guardados,busqueda:{estado:'listo'}}},from:()=>{perfilLeido=true;const q={select:()=>q,eq:()=>q,single:async()=>({data:{precio_max:20000,moneda:'MXN',operacion:'renta'}})};return q;}};
+ new Function('createClient','secureServe','buscarGoogle','consultas','resultados','validarCuenta','cumplePerfil','Deno',stripTypeScriptTypes(codigo))(()=>admin,(_opciones,h)=>{handler=h;},core.buscarGoogle,core.consultas,core.resultados,core.validarCuenta,core.cumplePerfil,{env:{get:()=>''}});
+ const req=()=>new Request('https://kw.local/comprador-externo',{method:'POST',body:JSON.stringify({accion:'estado',perfil_id:perfil,precio_max:99999999})});
+ const r=await handler(req(),{userId:uid});assert.equal(r.status,200);
+ const body=await r.json();assert.equal(body.resultados.length,1);assert.equal(body.resultados[0].datos.precio,20000);assert.equal(body.descartados_presupuesto,3);
+ denegar=true;perfilLeido=false;
+ const rechazado=await handler(req(),{userId:otro});assert.equal(rechazado.status,503);assert.equal(perfilLeido,false);
+ assert.equal((await rechazado.json()).resultados,undefined);
+});
 
 test('un fallo de proveedor consume como maximo una solicitud, sin reintentos ocultos',async()=>{
  let calls=0;

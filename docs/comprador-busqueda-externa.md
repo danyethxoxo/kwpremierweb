@@ -14,4 +14,6 @@ La tarjeta coloca el precio y las caracteristicas en los mismos campos visuales 
 
 La cuota compartida es de 240 solicitudes por mes calendario UTC. Se reserva antes de cada peticion y no hay reintentos automaticos del proveedor. Al agotarse se detiene la busqueda externa; KW sigue funcionando. El limite y periodo del proveedor tambien aplican. Abrir tarjetas solo lee la cache. Los fallos conservan resultados anteriores.
 
+El servidor filtra los anuncios antes de guardarlos y vuelve a validarlos al consultar los resultados guardados contra el perfil actual. Exige precio positivo entre minimo y maximo inclusivos, moneda identificada igual a la del perfil y operacion identificada igual a la solicitada. Los anuncios con precio desconocido, divisa desconocida, operacion desconocida o montos fuera de rango no se muestran en el carrusel. No se convierten monedas ni se aplica tolerancia al presupuesto. Incluir el importe en Google solo orienta la consulta; la validacion se realiza en KWEB.
+
 Activacion: Perfil comprador, icono Busqueda externa, conectar una clave SerpApi valida y activar. Sin clave no se realizan busquedas. La cola existente tambien se procesara al activar; con muchos perfiles la cuota gratuita puede agotarse pronto.
