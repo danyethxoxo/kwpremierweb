@@ -4,7 +4,7 @@ import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const root=process.cwd();
-const server=http.createServer((req,res)=>{const file=resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root)||!existsSync(file)){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(readFileSync(file));});
+const server=http.createServer((req,res)=>{const file=resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root)||!existsSync(file)){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream');res.end(readFileSync(file));});
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const base=process.env.KWP_QA_ORIGIN || `http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
@@ -57,7 +57,7 @@ try {
   assert.equal(guardados[0].umbral_match,80);
   for(const campo of ['recamaras_min','banos_min','estacionamientos_min','superficie_min']) assert.equal(guardados[0][campo],null);
   await page.locator('.btn-coincidencias').click();await page.locator('.match-prop').first().waitFor();
-  await page.locator('.comprador-coincidencias .comprador-externo-card').waitFor();
+  await page.waitForFunction(()=>document.querySelector('.match-niveles button')?.textContent.includes('KW e Inmuebles24'));
   assert.equal(await page.locator('[data-externo-toggle]').count(),0);
   await page.waitForFunction(()=>!document.querySelector('.comprador-coincidencias').dataset.despliegue);
   await page.locator('.btn-coincidencias').click();assert.equal(await page.locator('.comprador-coincidencias').getAttribute('data-despliegue'),'cerrando');
@@ -72,6 +72,22 @@ try {
   if(width===1920)assert(capacidad>4);
   const hueco=await page.locator('.matches-grid').evaluate(el=>el.getBoundingClientRect().right-el.lastElementChild.getBoundingClientRect().right);
   assert(Math.abs(hueco)<2,'las tarjetas llenan el ancho');
+  while(await page.getByRole('button',{name:'Más propiedades',exact:true}).isEnabled()){
+   await page.getByRole('button',{name:'Más propiedades',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('.matches-grid').getAttribute('aria-busy')==='false');
+  }
+  assert.equal(await page.locator('.matches-grid .match-externo').count(),1);
+  assert.equal(await page.locator('.match-externo .match-score').count(),0);
+  assert.equal(await page.locator('.match-origen-i24 img').getAttribute('alt'),'Inmuebles24');
+  await page.waitForFunction(()=>document.querySelector('.match-origen-i24 img')?.naturalWidth>0);
+  const logoBox=await page.locator('.match-origen-i24').boundingBox(),photoBox=await page.locator('.match-externo .match-foto').boundingBox();
+  assert(Math.abs(photoBox.x+photoBox.width-logoBox.x-logoBox.width-10)<2);
+  assert(Math.abs(photoBox.y+photoBox.height-logoBox.y-logoBox.height-10)<2);
+  await page.screenshot({path:`outputs/comprador/i24-${width}.png`,fullPage:true});
+  while(await page.getByRole('button',{name:'Propiedades anteriores',exact:true}).isEnabled()){
+   await page.getByRole('button',{name:'Propiedades anteriores',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('.matches-grid').getAttribute('aria-busy')==='false');
+  }
   const alineados=await page.evaluate(()=>Math.abs(document.querySelector('.match-niveles button').getBoundingClientRect().left-document.querySelector('.match-prop').getBoundingClientRect().left)<2);
   assert(alineados,'filtros alineados con las propiedades');
   assert(await page.locator('.btn-coincidencias').evaluate(el=>el.querySelector('.cliente-alternativas-cantidad').getBoundingClientRect().top>el.querySelector('.cliente-compatibles-cantidad').getBoundingClientRect().top),'alternativas en segunda linea');

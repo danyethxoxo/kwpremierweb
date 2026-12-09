@@ -26,6 +26,13 @@ export function urlAnuncio(v: unknown): string | null {
   u.hostname='www.inmuebles24.com';u.hash='';u.search='';return u.href;
  }catch{return null;}
 }
+export function imagenAnuncio(v: unknown): string | null {
+ try {const u=new URL(String(v));
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.searchParams.has('api_key'))return null;
+  if(!['serpapi.com','naventcdn.com','gstatic.com','googleusercontent.com'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return null;
+  return u.href;
+ }catch{return null;}
+}
 export function resultados(respuestas: unknown[]): Record<string, unknown>[] {
  const vistos=new Set<string>(), salida:Record<string,unknown>[]=[];
  for(const respuesta of respuestas){
@@ -34,7 +41,7 @@ export function resultados(respuestas: unknown[]): Record<string, unknown>[] {
    const x=item as Record<string,unknown>,url=urlAnuncio(x.link);
    if(!url||vistos.has(url))continue;
    const titulo=texto(x.title,220);if(!titulo)continue;
-   vistos.add(url);salida.push({url,titulo,resumen:texto(x.snippet,700),fuente:'Inmuebles24',
+   vistos.add(url);salida.push({url,titulo,resumen:texto(x.snippet,700),imagen_url:imagenAnuncio(x.thumbnail)||imagenAnuncio(x.original_image),fuente:'Inmuebles24',
     orden:salida.length,verificado:false,precio:null,moneda:null});
    if(salida.length===10)return salida;
   }

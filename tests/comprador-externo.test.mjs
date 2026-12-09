@@ -33,6 +33,13 @@ test('un fallo de proveedor consume como maximo una solicitud, sin reintentos oc
  await assert.rejects(()=>core.buscarGoogle('test','consulta',async()=>{calls++;return new Response('Error',{status:429});}));
  assert.equal(calls,1);
 });
+test('conserva miniaturas de Google y rechaza imagenes con dominios falsos o claves',()=>{
+ const thumb='https://img10.naventcdn.com/avisos/casa.jpg';
+ assert.equal(core.imagenAnuncio(thumb),thumb);
+ for(const url of ['javascript:alert(1)','https://naventcdn.com.evil.test/foto.jpg','https://127.0.0.1/a','https://serpapi.com/x?api_key=secreto'])assert.equal(core.imagenAnuncio(url),null);
+ const filas=core.resultados([{organic_results:[{link:'https://www.inmuebles24.com/propiedades/casa-12345678.html',title:'Casa',thumbnail:thumb}]}]);
+ assert.equal(filas[0].imagen_url,thumb);
+});
 test('la conexion verifica la cuenta y no devuelve correo ni clave del proveedor',async()=>{
  const validado=await core.validarCuenta('test',async()=>Response.json({account_id:'qa',account_status:'Active',api_key:'no-devolver',account_email:'privado@example.com'}));
  assert.equal(validado,undefined);

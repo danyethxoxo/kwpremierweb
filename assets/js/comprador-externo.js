@@ -30,7 +30,7 @@
  }
  async function cargar(caja,id,forzar,intento){
   if(!permitido)return;
-  caja.replaceChildren(nodo('h3','Google · Inmuebles24'));
+  caja.replaceChildren();
   var aviso=nodo('p','Consultando búsqueda externa…','comprador-externo-estado');aviso.setAttribute('role','status');caja.append(aviso);
   try{
    var previo=cache.get(id),r=!forzar&&previo&&Date.now()-previo.fecha<60000?previo.datos:await api({accion:'estado',perfil_id:id});cache.set(id,{fecha:Date.now(),datos:r});
@@ -42,10 +42,7 @@
    if(!r.configurado&&r.administrador){var conectar=nodo('button','Conectar SerpApi','btn-modal-confirmar');conectar.type='button';conectar.onclick=configurar;caja.append(conectar);}
    var filas=Array.isArray(r.resultados)?r.resultados:[];
    if(e.estado==='listo'&&!filas.length)caja.append(nodo('p','No se encontraron anuncios de Inmuebles24 en esta búsqueda.','comprador-externo-nota'));
-   var grid=nodo('div','','comprador-externo-grid');
-   filas.forEach(function(f){var d=f.datos||{},u;try{u=new URL(f.url);if(u.protocol!=='https:'||!['www.inmuebles24.com','inmuebles24.com'].includes(u.hostname)||u.username||u.password)return;}catch{return;}
-    var card=nodo('article','','comprador-externo-card'),a=nodo('a',d.titulo||'Ver anuncio');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';card.append(nodo('span','Inmuebles24 · Google','comprador-externo-fuente'),a,nodo('p',d.resumen||'Consulta las características en el anuncio.'),nodo('small','Datos y disponibilidad por confirmar · '+fecha(f.encontrado_at)));grid.append(card);
-   });caja.append(grid);
+   if(caja._resultados)caja._resultados(filas);
    if(r.configurado&&r.activo&&['pendiente','procesando'].includes(e.estado)&&(intento||0)<6){clearTimeout(caja._revision);caja._revision=setTimeout(function(){if(caja.isConnected&&!caja.parentElement.hidden)cargar(caja,id,true,(intento||0)+1);},45000);}
   }catch(error){aviso.textContent=error.message;var reintentar=nodo('button','Reintentar','btn-modal-cancelar');reintentar.type='button';reintentar.onclick=()=>cargar(caja,id);caja.append(reintentar);}
  }
@@ -58,9 +55,19 @@
    document.querySelectorAll('[data-externo-perfil]').forEach(el=>{el.hidden=false;if(!el.parentElement.hidden)cargar(el,el.dataset.externoPerfil);});
   }catch{/* Un fallo del proveedor no bloquea las coincidencias KW. */}
  }
- window.kwCompradorExterno={preparar:function(panel,acciones,id){
-  var caja=nodo('section','','comprador-externo');caja.dataset.externoPerfil=id;caja.hidden=!permitido;panel.append(caja);
+ window.kwCompradorExterno={preparar:function(panel,acciones,id,recibir){
+  var caja=nodo('section','','comprador-externo');caja.dataset.externoPerfil=id;caja.hidden=!permitido;caja._resultados=recibir;panel.append(caja);
   return function(){if(permitido)cargar(caja,id);};
+ },pintar:function(f,padre){
+  var d=f.datos||{},u;try{u=new URL(f.url);if(u.protocol!=='https:'||!['www.inmuebles24.com','inmuebles24.com'].includes(u.hostname)||u.port||u.username||u.password)return;}catch{return;}
+  var card=nodo('article','','match-prop match-externo comprador-externo-card'),frente=nodo('div','','match-frente'),foto=nodo('div','','match-foto');
+  var link=nodo('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',d.titulo||'Ver propiedad en Inmuebles24');
+  var imagen;try{imagen=new URL(d.imagen_url);if(imagen.protocol!=='https:'||imagen.username||imagen.password||imagen.port||imagen.searchParams.has('api_key')||!['serpapi.com','naventcdn.com','gstatic.com','googleusercontent.com'].some(h=>imagen.hostname===h||imagen.hostname.endsWith('.'+h)))imagen=null;}catch{imagen=null;}
+  if(imagen){var img=nodo('img');img.src=imagen.href;img.alt=d.titulo||'';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=function(){img.remove();link.append(nodo('span','Foto no disponible'));};link.append(img);}else link.append(nodo('span','Foto no disponible'));
+  var marca=nodo('span','','match-origen-i24'),logo=nodo('img');logo.src='/assets/img/portales-inmuebles24.png';logo.alt='Inmuebles24';marca.append(logo);foto.append(link,marca);
+  var body=nodo('div','','match-body'),titulo=nodo('a',d.titulo||'Ver anuncio','match-titulo');titulo.href=u.href;titulo.target='_blank';titulo.rel='noopener noreferrer';titulo.title=d.titulo||'Ver anuncio';
+  body.append(nodo('div','Precio a consultar','match-precio'),titulo,nodo('p',d.resumen||'Consulta las características en el anuncio.','match-datos match-resumen-i24'),nodo('div','Disponibilidad por confirmar','match-pie'));
+  var ver=nodo('a','Ver en Inmuebles24','match-ver');ver.href=u.href;ver.target='_blank';ver.rel='noopener noreferrer';body.append(ver);frente.append(foto,body);card.append(frente);padre.append(card);
  },configurar:configurar};
  if(document.documentElement.classList.contains('kw-auth-ok'))iniciar();else window.addEventListener('kw-auth-ready',iniciar,{once:true});
 })();

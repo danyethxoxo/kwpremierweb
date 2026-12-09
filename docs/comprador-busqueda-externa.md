@@ -4,7 +4,11 @@ Una conexion SerpApi de KWEB sirve a todas las cuentas verificadas. Solo el resp
 
 Al guardar un perfil, el trigger lo encola automaticamente. El worker procesa un perfil por minuto, en orden de vencimiento. Google se consulta hasta dos veces por perfil cada 24 horas; las ediciones no permiten saltarse ese intervalo. KW conserva su refresco cada 12 horas.
 
-Al abrir las propiedades compatibles, el mismo panel muestra las tarjetas de KW y una seccion Google / Inmuebles24. Cada usuario solo puede consultar sus propios perfiles, incluso mediante la API. Los anuncios externos son candidatos sin porcentaje de compatibilidad ni disponibilidad verificada; no se inventan precios o fotos. Solo se envian requisitos del inmueble, nunca nombres, correos, telefonos ni notas del cliente.
+Al abrir las propiedades compatibles, el mismo carrusel muestra las tarjetas KW de mayor compatibilidad seguidas por los anuncios de Inmuebles24. La primera pestana se identifica como KW e Inmuebles24 cuando hay anuncios externos; las demas categorias conservan los resultados KW. Ambos usan las mismas flechas y paginacion, incluso cuando una pagina contiene resultados de las dos fuentes. Los externos no tienen porcentaje de compatibilidad ni disponibilidad verificada. El logo I24 aparece en la esquina inferior derecha de su foto.
+
+Las nuevas busquedas conservan thumbnail u original_image del resultado organico de Google si pertenece a un CDN permitido. Si falta o falla se muestra Foto no disponible; no se inventan fotos ni se realiza una consulta adicional al abrir tarjetas. Los resultados previos sin miniatura la obtendran en su siguiente renovacion, cuando el proveedor la incluya. La marca de origen usa el logo oficial de https://cloud.info.inmuebles24.com.mx/Plataformas_Inmobiliarias, mostrando solo la marca Inmuebles24 del encabezado mediante CSS.
+
+Cada usuario solo puede consultar sus propios perfiles, incluso mediante la API. Solo se envian requisitos del inmueble, nunca nombres, correos, telefonos ni notas del cliente.
 
 La cuota compartida es de 240 solicitudes por mes calendario UTC. Se reserva antes de cada peticion y no hay reintentos automaticos del proveedor. Al agotarse se detiene la busqueda externa; KW sigue funcionando. El limite y periodo del proveedor tambien aplican. Abrir tarjetas solo lee la cache. Los fallos conservan resultados anteriores.
 

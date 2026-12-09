@@ -402,7 +402,8 @@
       var desplegar = agregarTexto(acciones,'button',!p.activo ? 'Búsqueda pausada' : listo ? fuertes + ' compatibles' + (alternativas ? ' · ' + alternativas + ' alternativas' : '') : errorMatches ? 'Reintentar' : ''); desplegar.type = 'button'; desplegar.className = 'btn-coincidencias'; desplegar.disabled = !listo && !errorMatches; desplegar.setAttribute('aria-expanded','false'); if (!listo && !errorMatches && p.activo) animacionCarga(desplegar,true);
       if(listo){desplegar.replaceChildren();agregarTexto(desplegar,'span',fuertes+' compatibles').className='cliente-compatibles-cantidad';if(alternativas)agregarTexto(desplegar,'span',alternativas+' alternativas').className='cliente-alternativas-cantidad';desplegar.setAttribute('aria-label',fuertes+' compatibles'+(alternativas?', '+alternativas+' alternativas':''));}
       var filaMatches = document.createElement('section'), celdaMatches = document.createElement('div'); filaMatches.className = 'comprador-coincidencias'; filaMatches.hidden = true; filaMatches.id = 'coincidencias-' + p.id; filaMatches.append(celdaMatches); fila.append(filaMatches); desplegar.setAttribute('aria-controls',filaMatches.id);
-      var abrirExternos = window.kwCompradorExterno ? window.kwCompradorExterno.preparar(filaMatches,acciones,p.id) : null;
+      var externos=[],refrescarExternos=null;
+      var abrirExternos = window.kwCompradorExterno ? window.kwCompradorExterno.preparar(filaMatches,acciones,p.id,function(filas){externos=filas;if(refrescarExternos)refrescarExternos();}) : null;
       if(abrirExternos && p.activo && !listo){desplegar.disabled=false;desplegar.setAttribute('aria-label','Ver coincidencias');desplegar.title='Ver coincidencias';}
       var animacionPanel=null, cuadroPanel=0;
       function transicionPanel(abrir,inmediata) {
@@ -426,7 +427,7 @@
         var abrir=desplegar.getAttribute('aria-expanded')!=='true';desplegar.setAttribute('aria-expanded',String(abrir));transicionPanel(abrir,inmediata===true);
         if (abrir) { abiertos.add(p.id); if(abrirExternos) abrirExternos(); } else abiertos.delete(p.id);
         if (!abrir || celdaMatches.childNodes.length) return;
-        if(!listo){agregarTexto(celdaMatches,'p',errorMatches?'No se pudieron consultar las coincidencias de KW.':'Calculando coincidencias de KW…').setAttribute('role','status');return;}
+        if(!listo)estadoGuardado={niveles:{},total:0};
         var niveles = categorias.map(function(c) { return c.nivel; });
         var vistaGuardada = vistasMatches.get(p.id) || {}, modulo = Math.max(0,niveles.indexOf(vistaGuardada.nivel)), limite = vistaGuardada.offset || 0;
         var tabs = document.createElement('div'); tabs.className = 'match-niveles'; tabs.setAttribute('aria-label','Filtrar por compatibilidad'); var toolbar = document.createElement('div'); toolbar.className = 'match-toolbar'; celdaMatches.append(toolbar); toolbar.append(tabs);
@@ -447,10 +448,11 @@
         var grid = document.createElement('div'); grid.className = 'matches-grid'; var carrusel = document.createElement('div'); carrusel.className = 'match-carrusel'; celdaMatches.append(carrusel); carrusel.append(anterior,grid,siguiente);
         var solicitudPagina = 0, porPagina = 1;
         function capacidad() { return Math.max(1,Math.floor((grid.clientWidth+12)/252)); }
+        function cantidadGrupo(nivel){return Number(estadoGuardado.niveles[nivel]||0)+(nivel===80?externos.length:0);}
         function actualizarFlechas() {
           if (grid.getAttribute('aria-busy') === 'true') return;
           anterior.disabled = limite === 0 && grid.scrollLeft < 2;
-          siguiente.disabled = limite+porPagina >= Number(estadoGuardado.niveles[niveles[modulo]] || 0);
+          siguiente.disabled = limite+porPagina >= cantidadGrupo(niveles[modulo]);
         }
         grid.addEventListener('scroll',actualizarFlechas,{passive:true});
         var observador = new ResizeObserver(function () {
@@ -461,7 +463,7 @@
           else actualizarFlechas();
         }); observador.observe(grid);
         async function pagina() {
-          var solicitud = ++solicitudPagina, nivel = niveles[modulo], offset = limite, cantidad = Number(estadoGuardado.niveles[nivel] || 0);
+          var solicitud = ++solicitudPagina, nivel = niveles[modulo], offset = limite, cantidadKW = Number(estadoGuardado.niveles[nivel] || 0), cantidad = cantidadGrupo(nivel);
           porPagina = capacidad(); grid.style.setProperty('--match-columnas',String(porPagina));
           vistasMatches.set(p.id,{nivel:nivel,offset:offset});
           botones.forEach(function (b,i) { b.classList.toggle('seleccionado',i===modulo); b.setAttribute('aria-pressed',String(i===modulo)); });
@@ -470,14 +472,16 @@
           animacionCarga(estadoPagina,true); anterior.disabled = siguiente.disabled = true; grid.setAttribute('aria-busy','true');
           for(var i=0;i<Math.min(porPagina,cantidad-offset);i++) { var skeleton = document.createElement('div'); skeleton.className = 'match-skeleton'; skeleton.setAttribute('aria-hidden','true'); grid.append(skeleton); }
           try {
-            var filas = await window.kwCompradorCargas.grupo(window.kwSupabase,p.id,estadoGuardado.calculado_at,nivel,offset,Math.min(porPagina,cantidad-offset));
+            var filas = offset<cantidadKW ? await window.kwCompradorCargas.grupo(window.kwSupabase,p.id,estadoGuardado.calculado_at,nivel,offset,Math.min(porPagina,cantidadKW-offset)) : [];
+            var filasExternas=nivel===80?externos.slice(Math.max(0,offset-cantidadKW),Math.max(0,offset-cantidadKW)+Math.max(0,porPagina-Math.min(porPagina,Math.max(0,cantidadKW-offset)))):[];
             if (solicitud !== solicitudPagina || !grid.isConnected) return;
             grid.replaceChildren();
             filas.forEach(function (r) { pintarPropiedad({propiedad:r.propiedad,match:{porcentaje:r.porcentaje,criterios:r.criterios,categoria:r.categoria || categorias[modulo].clave}},grid,p); });
-            if (!filas.length) agregarTexto(grid,'p','Estas propiedades ya no están disponibles. Las coincidencias se actualizarán automáticamente.').className = 'kw-vacio';
-            estadoPagina.textContent = (offset+1) + ' a ' + (offset+filas.length) + ' de ' + cantidad;
+            filasExternas.forEach(function(f){window.kwCompradorExterno.pintar(f,grid);});
+            if (!filas.length && !filasExternas.length) agregarTexto(grid,'p','Estas propiedades ya no están disponibles. Las coincidencias se actualizarán automáticamente.').className = 'kw-vacio';
+            estadoPagina.textContent = (offset+1) + ' a ' + (offset+filas.length+filasExternas.length) + ' de ' + cantidad;
             actualizarFlechas();
-            if (offset+porPagina < cantidad) window.kwCompradorCargas.grupo(window.kwSupabase,p.id,estadoGuardado.calculado_at,nivel,offset+porPagina,Math.min(porPagina,cantidad-offset-porPagina)).catch(function () {});
+            if (offset+porPagina < cantidadKW) window.kwCompradorCargas.grupo(window.kwSupabase,p.id,estadoGuardado.calculado_at,nivel,offset+porPagina,Math.min(porPagina,cantidadKW-offset-porPagina)).catch(function () {});
           } catch (error) {
             if (solicitud !== solicitudPagina || !grid.isConnected) return;
             grid.replaceChildren(); estadoPagina.textContent = 'La carga no se completó.';
@@ -487,6 +491,7 @@
             anterior.disabled = offset === 0; siguiente.disabled = offset+porPagina >= cantidad;
           } finally { if (solicitud === solicitudPagina) { grid.setAttribute('aria-busy','false'); actualizarFlechas(); } }
         }
+        refrescarExternos=function(){botones[0].textContent=externos.length?'KW e Inmuebles24 · '+cantidadGrupo(80):categorias[0].titulo+' · '+(estadoGuardado.niveles[80]||0);if(niveles[modulo]===80)pagina();};
         anterior.addEventListener('click',function () { limite = Math.max(0,limite-porPagina); pagina(); });
         siguiente.addEventListener('click',function () { limite += porPagina; pagina(); }); pagina();
       }

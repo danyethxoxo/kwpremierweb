@@ -11,7 +11,7 @@ async function preparar(page,owner=true){
  for(const f of ['kw-base.css','kw-claro.css','kw-avisos.css','comprador-externo.css'])await page.addStyleTag({path:new URL('assets/css/'+f,root).pathname.replace(/^\/(\w:)/,'$1')});
  await page.addScriptTag({content:`window.calls=[];window.config={administrador:${owner},configurado:false,activo:false,cuota:240,usadas:0};window.kwSession={usuarioInicial:async()=>({data:{user:{id:${JSON.stringify(owner?uid:'otro')}}}})};window.kwSupabase={functions:{invoke:async(name,{body})=>{calls.push(body);if(body.accion==='configurar'){window.guardado=body;config.configurado=true;config.activo=body.activo;return {data:{ok:true}};}return {data:body.perfil_id?{...config,busqueda:{estado:'listo',calculado_at:'2026-12-09T18:00:00Z'},resultados:window.resultados||[]}:config};}}};`});
  await page.addScriptTag({content:script});
- await page.evaluate(()=>{window.abrirExterno=kwCompradorExterno.preparar(document.getElementById('perfil'),document.getElementById('acciones'),'perfil-qa');});
+ await page.evaluate(()=>{var panel=document.getElementById('perfil'),grid=document.createElement('div');grid.id='grid';panel.append(grid);window.abrirExterno=kwCompradorExterno.preparar(panel,document.getElementById('acciones'),'perfil-qa',filas=>{grid.replaceChildren();filas.forEach(f=>kwCompradorExterno.pintar(f,grid));});});
 }
 test('piloto conecta con campo seguro y muestra resultados en desktop y movil sin ejecutar busquedas',async()=>{
  const browser=await chromium.launch(process.platform==='win32'?{channel:'chrome'}:{});
@@ -25,8 +25,9 @@ test('piloto conecta con campo seguro y muestra resultados en desktop y movil si
   await page.reload();await preparar(page);
   await page.evaluate(()=>{config={configurado:true,activo:true,cuota:240,usadas:2};resultados=[{url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',encontrado_at:'2026-12-09T18:00:00Z',datos:{titulo:'<img src=x onerror=alert(1)> Casa de prueba',resumen:'Dos recamaras. Precio por confirmar.'}}];});
   await page.evaluate(()=>{document.getElementById('perfil').hidden=false;abrirExterno();});await page.locator('.comprador-externo-card').waitFor();
-  assert.equal(await page.locator('.comprador-externo-card img').count(),0);
-  assert.equal(await page.locator('.comprador-externo-card a').getAttribute('href'),'https://www.inmuebles24.com/propiedades/casa-12345678.html');
+  assert.equal(await page.locator('.comprador-externo-card .match-foto > a img').count(),0);
+  assert.equal(await page.locator('.match-origen-i24 img').getAttribute('alt'),'Inmuebles24');
+  assert.equal(await page.locator('.comprador-externo-card .match-titulo').getAttribute('href'),'https://www.inmuebles24.com/propiedades/casa-12345678.html');
   fs.mkdirSync(new URL('artifacts/comprador-externo/',root),{recursive:true});
   for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:new URL('artifacts/comprador-externo/perfil-'+width+'.png',root).pathname.replace(/^\/(\w:)/,'$1'),fullPage:true});}
   assert.equal(await page.evaluate(()=>calls.some(c=>c.accion==='procesar')),false);
