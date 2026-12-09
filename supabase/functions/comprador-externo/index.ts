@@ -15,12 +15,13 @@ secureServe({name:'comprador-externo',auth:req=>req.headers.has('x-webhook-secre
  }
  try{
   if(!servicio){
-   if(context.user?.id!=='2bd46b9a-68d8-476c-844c-27f10097816e'||context.user.email?.toLowerCase()!=='dani.guerrero@kwmexico.mx')return Response.json({error:'Piloto no habilitado'},{status:403});
    if(body.accion==='estado'){
     if(body.perfil_id&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.perfil_id))return Response.json({error:'Perfil invalido'},{status:400});
     return Response.json(await rpc('estado',context.userId!,body.perfil_id||null));
    }
    if(body.accion==='configurar'){
+    const estado=await rpc('estado',context.userId!);
+    if(!estado.administrador)return Response.json({error:'Solo el administrador puede configurar la conexion'},{status:403});
     if(body.clave&&!/^[a-f0-9]{64}$/i.test(body.clave))return Response.json({error:'Revisa la clave de SerpApi'},{status:400});
     if(body.clave){try{await validarCuenta(body.clave);}catch{return Response.json({error:'No se pudo verificar la clave en SerpApi. Revisa tu cuenta e intenta de nuevo.'},{status:502});}}
     return Response.json(await rpc('configurar',context.userId!,null,{clave:body.clave||'',activo:body.activo===true}));

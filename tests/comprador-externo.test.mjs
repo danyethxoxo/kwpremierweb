@@ -6,6 +6,7 @@ import {PGlite} from '@electric-sql/pglite';
 const source=fs.readFileSync(new URL('../supabase/functions/comprador-externo/core.ts',import.meta.url),'utf8');
 const core=await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(source)).toString('base64'));
 const migration=fs.readFileSync(new URL('../supabase/migrations/20261209201913_comprador_busqueda_externa_serpapi.sql',import.meta.url),'utf8').split('-- SCHEDULE:')[0];
+const ampliacion=fs.readFileSync(new URL('../supabase/migrations/20261209215219_comprador_externo_compartido.sql',import.meta.url),'utf8').split('-- SEED:')[0];
 const uid='11111111-1111-4111-8111-111111111111',otro='22222222-2222-4222-8222-222222222222',perfil='33333333-3333-4333-8333-333333333333';
 
 test('consultas usan solo requisitos, no datos personales, y anuncian una fuente fija',()=>{
@@ -45,8 +46,8 @@ test('persistencia: cuota atomica, 24 horas, resultados anteriores, revisiones y
  grant usage on schema auth,private to authenticated;
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
  create function public.mfa_sesion_autorizada() returns boolean language sql stable as $$select coalesce(current_setting('test.mfa',true),'true')<>'false'$$;
- create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz);
- insert into auth.users values('${uid}','dani.guerrero@kwmexico.mx',now(),null),('${otro}','otro@example.com',now(),null);
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);
+ insert into auth.users values('${uid}','dani.guerrero@kwmexico.mx',now(),null,null),('${otro}','otro@example.com',now(),null,null);
  create table perfiles_comprador(id uuid primary key,asesor_id uuid references auth.users,nombre text,activo boolean default true,estado text,tipos text[],operacion text,precio_max numeric);
  alter table perfiles_comprador enable row level security;grant select on perfiles_comprador to authenticated;
  create policy propio on perfiles_comprador for select to authenticated using(asesor_id=auth.uid());
@@ -55,6 +56,7 @@ test('persistencia: cuota atomica, 24 horas, resultados anteriores, revisiones y
  create function vault.create_secret(s text,n text,d text) returns uuid language plpgsql as $$declare x uuid;begin insert into vault.secrets(name,decrypted_secret) values(n,s) returning id into x;return x;end$$;
  create function vault.update_secret(i uuid,s text) returns void language sql as $$update vault.secrets set decrypted_secret=s where id=i$$;`);
  await db.exec(migration);
+ await db.exec(ampliacion);
  const rpc=async(action,datos={},user=null,id=null)=>(await db.query(`select comprador_externo_backend($1,$2,$3,$4) as r`,[action,user,id,JSON.stringify(datos)])).rows[0].r;
  await db.query('insert into perfiles_comprador(id,asesor_id,nombre,estado,tipos,operacion,precio_max) values($1,$2,$3,$4,$5,$6,$7)',[perfil,uid,'Privado','CDMX',['Casa'],'venta',5000000]);
  assert.equal(await rpc('tomar'),null);
@@ -67,7 +69,18 @@ test('persistencia: cuota atomica, 24 horas, resultados anteriores, revisiones y
  const resultado={url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',titulo:'Casa',orden:0};
  await rpc('terminar',{...identidad,estado:'listo',resultados:[resultado]},null,perfil);
  const estado=await rpc('estado',{},uid,perfil);assert.equal(estado.usadas,2);assert.equal(estado.resultados.length,1);assert.equal(JSON.stringify(estado).includes('a'.repeat(64)),false);
+ assert.equal((await rpc('estado',{},otro)).administrador,false);
+ await assert.rejects(()=>rpc('configurar',{activo:false},otro),/privilege/);
+ await assert.rejects(()=>rpc('estado',{},otro,perfil),/privilege/);
  assert.equal(await rpc('tomar'),null);
+ const segundo='44444444-4444-4444-8444-444444444444';
+ await db.query('insert into perfiles_comprador(id,asesor_id,nombre,estado,tipos,operacion,precio_max) values($1,$2,$3,$4,$5,$6,$7)',[segundo,otro,'Otro privado','CDMX',['Casa'],'venta',4000000]);
+ const jobOtro=await rpc('tomar');assert.equal(jobOtro.perfil_id,segundo);
+ const firmaOtro={trabajo:jobOtro.trabajo,revision:jobOtro.revision};
+ assert.equal((await rpc('credito',firmaOtro,null,segundo)).permitido,true);
+ await rpc('terminar',{...firmaOtro,estado:'listo',resultados:[resultado]},null,segundo);
+ assert.equal((await rpc('estado',{},otro,segundo)).resultados.length,1);
+ assert.equal((await rpc('estado',{},uid,perfil)).usadas,3);
  await db.exec(`update perfiles_comprador set precio_max=6000000 where id='${perfil}'`);
  assert.equal(await rpc('tomar'),null);assert.equal((await rpc('terminar',{...identidad,estado:'listo',resultados:[]},null,perfil)).obsoleto,true);
  await db.exec(`update comprador_externo_estados set proxima_revision=now()-interval '1 second' where perfil_id='${perfil}'`);
@@ -80,7 +93,8 @@ test('persistencia: cuota atomica, 24 horas, resultados anteriores, revisiones y
  await assert.rejects(()=>db.query(`select comprador_externo_backend('estado','${uid}')`),/permission denied/);
  await assert.rejects(()=>db.query(`select * from private.comprador_externo_config`),/permission denied/);
  await db.exec(`select set_config('test.uid','${otro}',false)`);
- assert.equal((await db.query('select * from comprador_externo_resultados')).rows.length,0);
+ assert.equal((await db.query('select * from comprador_externo_resultados')).rows.length,1);
+ assert.equal((await db.query('select * from comprador_externo_resultados')).rows[0].perfil_id,segundo);
  await db.exec(`select set_config('test.uid','${uid}',false);select set_config('test.mfa','false',false)`);
  assert.equal((await db.query('select * from comprador_externo_resultados')).rows.length,0);
  }finally{await db.close();}

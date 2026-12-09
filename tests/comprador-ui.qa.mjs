@@ -18,7 +18,7 @@ if(new URLSearchParams(location.search).has('referencia'))Object.assign(window.q
 window.qaPendiente=new URLSearchParams(location.search).has('pendiente');
 window.kwSupabase={
  channel(){return {on(){return this},subscribe(){return this}}},removeChannel(){},
- functions:{invoke:async()=>({data:{ok:true}})},
+ functions:{invoke:async(name,{body}={})=>({data:name==='comprador-externo'?{configurado:true,activo:true,administrador:false,cuota:240,usadas:2,...(body?.perfil_id?{busqueda:{estado:'listo',calculado_at:'2026-12-09T18:00:00Z'},resultados:[{url:'https://www.inmuebles24.com/propiedades/casa-12345678.html',datos:{titulo:'Casa encontrada en Google',resumen:'Tres recamaras. Datos por confirmar.'}}]}:{})}:{ok:true}})},
  auth:{getUser:async()=>({data:{user:{id:'qa'}}}),getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
  rpc(name,args){
   if(name==='propiedades_inventario_catalogo')return Promise.resolve({data:[{estado:'Ciudad de México',municipio:'Benito Juárez',colonia:'Del Valle Centro'},{estado:'Ciudad de México',municipio:'Coyoacán',colonia:'Del Carmen'},{estado:'Ciudad de México',municipio:'Cuauhtémoc',colonia:'Roma Norte'}]});
@@ -57,6 +57,8 @@ try {
   assert.equal(guardados[0].umbral_match,80);
   for(const campo of ['recamaras_min','banos_min','estacionamientos_min','superficie_min']) assert.equal(guardados[0][campo],null);
   await page.locator('.btn-coincidencias').click();await page.locator('.match-prop').first().waitFor();
+  await page.locator('.comprador-coincidencias .comprador-externo-card').waitFor();
+  assert.equal(await page.locator('[data-externo-toggle]').count(),0);
   await page.waitForFunction(()=>!document.querySelector('.comprador-coincidencias').dataset.despliegue);
   await page.locator('.btn-coincidencias').click();assert.equal(await page.locator('.comprador-coincidencias').getAttribute('data-despliegue'),'cerrando');
   await page.waitForFunction(()=>document.querySelector('.comprador-coincidencias').hidden);
@@ -132,6 +134,9 @@ try {
   await page.goto(base+'/hub/perfil-comprador.html?pendiente=1');
   await page.locator('.btn-coincidencias .kw-loader').waitFor();
   assert.equal(await page.locator('.kw-loader').count(),1);
+  assert.equal(await page.locator('.btn-coincidencias').isEnabled(),true);
+  await page.locator('.btn-coincidencias').click();
+  await page.locator('.comprador-coincidencias .comprador-externo-card').waitFor();
   assert.equal(await page.locator('.catalogo-estado').count(),0);
   assert.deepEqual(errors,[]);results.push({width,ok:true});await context.close();
  }

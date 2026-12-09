@@ -402,7 +402,8 @@
       var desplegar = agregarTexto(acciones,'button',!p.activo ? 'Búsqueda pausada' : listo ? fuertes + ' compatibles' + (alternativas ? ' · ' + alternativas + ' alternativas' : '') : errorMatches ? 'Reintentar' : ''); desplegar.type = 'button'; desplegar.className = 'btn-coincidencias'; desplegar.disabled = !listo && !errorMatches; desplegar.setAttribute('aria-expanded','false'); if (!listo && !errorMatches && p.activo) animacionCarga(desplegar,true);
       if(listo){desplegar.replaceChildren();agregarTexto(desplegar,'span',fuertes+' compatibles').className='cliente-compatibles-cantidad';if(alternativas)agregarTexto(desplegar,'span',alternativas+' alternativas').className='cliente-alternativas-cantidad';desplegar.setAttribute('aria-label',fuertes+' compatibles'+(alternativas?', '+alternativas+' alternativas':''));}
       var filaMatches = document.createElement('section'), celdaMatches = document.createElement('div'); filaMatches.className = 'comprador-coincidencias'; filaMatches.hidden = true; filaMatches.id = 'coincidencias-' + p.id; filaMatches.append(celdaMatches); fila.append(filaMatches); desplegar.setAttribute('aria-controls',filaMatches.id);
-      if (window.kwCompradorExterno) window.kwCompradorExterno.preparar(fila,acciones,p.id);
+      var abrirExternos = window.kwCompradorExterno ? window.kwCompradorExterno.preparar(filaMatches,acciones,p.id) : null;
+      if(abrirExternos && p.activo && !listo){desplegar.disabled=false;desplegar.setAttribute('aria-label','Ver coincidencias');desplegar.title='Ver coincidencias';}
       var animacionPanel=null, cuadroPanel=0;
       function transicionPanel(abrir,inmediata) {
         var estilo=getComputedStyle(filaMatches),oculto=filaMatches.hidden;
@@ -421,10 +422,11 @@
         });
       }
       function alternarMatches(inmediata) {
-        if (errorMatches) { cargarInventarioMatches(); return; }
+        if (errorMatches) { cargarInventarioMatches(); if(!abrirExternos)return; }
         var abrir=desplegar.getAttribute('aria-expanded')!=='true';desplegar.setAttribute('aria-expanded',String(abrir));transicionPanel(abrir,inmediata===true);
-        if (abrir) abiertos.add(p.id); else abiertos.delete(p.id);
+        if (abrir) { abiertos.add(p.id); if(abrirExternos) abrirExternos(); } else abiertos.delete(p.id);
         if (!abrir || celdaMatches.childNodes.length) return;
+        if(!listo){agregarTexto(celdaMatches,'p',errorMatches?'No se pudieron consultar las coincidencias de KW.':'Calculando coincidencias de KW…').setAttribute('role','status');return;}
         var niveles = categorias.map(function(c) { return c.nivel; });
         var vistaGuardada = vistasMatches.get(p.id) || {}, modulo = Math.max(0,niveles.indexOf(vistaGuardada.nivel)), limite = vistaGuardada.offset || 0;
         var tabs = document.createElement('div'); tabs.className = 'match-niveles'; tabs.setAttribute('aria-label','Filtrar por compatibilidad'); var toolbar = document.createElement('div'); toolbar.className = 'match-toolbar'; celdaMatches.append(toolbar); toolbar.append(tabs);
