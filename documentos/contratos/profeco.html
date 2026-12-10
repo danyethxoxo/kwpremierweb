@@ -1545,23 +1545,26 @@ function updatePreview() {
     <div class="doc-anexo-titulo" data-profeco-seccion="b1">ANEXO B</div>
     <div class="doc-anexo-sub">Inmueble destinado a casa habitación</div>
     <div class="doc-p">${varios ? 'Clientes' : 'Cliente'}: ${campo(nombresTxt, 'Nombre del consumidor')}.</div>
-    <table class="doc-tabla">
-      <tr><td>${et('Oficina', 'KW Premier')}</td><td>${et('Asesor inmobiliario', agente)}</td></tr>
-      <tr><td>${et('Zona', alcaldia)}</td><td>${et('Fecha', fechaFirma)}</td></tr>
-    </table>
+    <div class="profeco-datos-encabezado">
+      <div class="doc-p">${et('Oficina', 'KW Premier')} &nbsp; ${et('Asesor inmobiliario', agente)}</div>
+      <div class="doc-p">${et('Zona', alcaldia)} &nbsp; ${et('Fecha', fechaFirma)}</div>
+    </div>
 
     <div class="doc-bloque">
     <div class="doc-seccion" style="margin-top:24px;">Necesidades del Cliente</div>
-    <div class="doc-p">${et(varios ? '¿Hace cuánto tiempo compraron la propiedad?' : '¿Hace cuánto tiempo compró la propiedad?', gv('f-nec-tiempo-compra'))}</div>
-    <div class="doc-p">${et(varios ? '¿En qué precio compraron?' : '¿En qué precio compró?', gv('f-nec-precio-compra') ? dinero(gv('f-nec-precio-compra'), gv('f-nec-precio-compra-divisa')) : '')}</div>
-    <div class="doc-p">${et(varios ? '¿Han remodelado su propiedad?' : '¿Ha remodelado su propiedad?', gv('f-nec-remodelo'))} &nbsp; ${et(varios ? '¿Cuánto invirtieron?' : '¿Cuánto invirtió?', gv('f-nec-inversion') ? dinero(gv('f-nec-inversion'), gv('f-nec-inversion-divisa')) : '')}</div>
-    <div class="doc-p">${et(varios ? '¿Cuál es el motivo por el cual han decidido vender?' : '¿Cuál es el motivo por el cual ha decidido vender?', gv('f-nec-motivo'))}</div>
-    <div class="doc-p">${et(varios ? '¿Cuánto tiempo llevan vendiendo su propiedad?' : '¿Cuánto tiempo lleva vendiendo su propiedad?', gv('f-nec-tiempo-venta'))}</div>
-    <div class="doc-p">${et(varios ? '¿Qué precio desean obtener por su propiedad?' : '¿Qué precio desea obtener por su propiedad?', gv('f-con-precio') ? dinero(gv('f-con-precio'), gv('f-con-divisa') || 'MXN') : '')}</div>
-    <div class="doc-p">${et(varios ? '¿Cuentan con planos arquitectónicos, estructurales o dictamen estructural?' : '¿Cuenta con planos arquitectónicos, estructurales o dictamen estructural?', gv('f-nec-planos'))}</div>
-    <div class="doc-p">${et(varios ? '¿Cuentan con Programa de Protección Civil?' : '¿Cuenta con Programa de Protección Civil?', gv('f-nec-proteccion'))}</div>
+    <table class="doc-tabla profeco-necesidades"><colgroup><col style="width:55%"><col style="width:45%"></colgroup>
+      <tr><td><strong>${varios ? '¿Hace cuánto tiempo compraron la propiedad?' : '¿Hace cuánto tiempo compró la propiedad?'}</strong></td><td>${dato(gv('f-nec-tiempo-compra'))}</td></tr>
+      <tr><td><strong>${varios ? '¿En qué precio compraron?' : '¿En qué precio compró?'}</strong></td><td>${dato(gv('f-nec-precio-compra') ? dinero(gv('f-nec-precio-compra'), gv('f-nec-precio-compra-divisa')) : '')}</td></tr>
+      <tr><td><strong>${varios ? '¿Han remodelado su propiedad?' : '¿Ha remodelado su propiedad?'}</strong></td><td>${dato(gv('f-nec-remodelo'))}</td></tr>
+      <tr><td><strong>${varios ? '¿Cuánto invirtieron?' : '¿Cuánto invirtió?'}</strong></td><td>${dato(gv('f-nec-inversion') ? dinero(gv('f-nec-inversion'), gv('f-nec-inversion-divisa')) : '')}</td></tr>
+      <tr><td><strong>${varios ? '¿Cuál es el motivo por el cual han decidido vender?' : '¿Cuál es el motivo por el cual ha decidido vender?'}</strong></td><td>${dato(gv('f-nec-motivo'))}</td></tr>
+      <tr><td><strong>${varios ? '¿Cuánto tiempo llevan vendiendo su propiedad?' : '¿Cuánto tiempo lleva vendiendo su propiedad?'}</strong></td><td>${dato(gv('f-nec-tiempo-venta'))}</td></tr>
+      <tr><td><strong>${varios ? '¿Qué precio desean obtener por su propiedad?' : '¿Qué precio desea obtener por su propiedad?'}</strong></td><td>${dato(gv('f-con-precio') ? dinero(gv('f-con-precio'), gv('f-con-divisa') || 'MXN') : '')}</td></tr>
+      <tr><td><strong>${varios ? '¿Cuentan con planos arquitectónicos, estructurales o dictamen estructural?' : '¿Cuenta con planos arquitectónicos, estructurales o dictamen estructural?'}</strong></td><td>${dato(gv('f-nec-planos'))}</td></tr>
+      <tr><td><strong>${varios ? '¿Cuentan con Programa de Protección Civil?' : '¿Cuenta con Programa de Protección Civil?'}</strong></td><td>${dato(gv('f-nec-proteccion'))}</td></tr>
+      <tr><td colspan="2"><strong>${varios ? '¿Se encuentran al corriente en el pago de contribuciones, derechos y servicios?' : '¿Se encuentra al corriente en el pago de contribuciones, derechos y servicios?'}</strong></td></tr>
+    </table>
     <div class="profeco-servicios">
-      <div class="doc-p"><strong>${varios ? '¿Se encuentran al corriente en el pago de contribuciones, derechos y servicios?' : '¿Se encuentra al corriente en el pago de contribuciones, derechos y servicios?'}</strong></div>
       <table class="doc-tabla">
         <tr><td class="doc-tabla-encabezado">Agua</td><td class="doc-tabla-encabezado">Luz</td><td class="doc-tabla-encabezado">Predial</td></tr>
         <tr><td>${dato(gv('f-nec-agua'))}</td><td>${dato(gv('f-nec-luz'))}</td><td>${dato(gv('f-nec-predial'))}</td></tr>
