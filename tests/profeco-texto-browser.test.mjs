@@ -37,7 +37,7 @@ test('PROFECO: texto completo, concordancia y firmas de uno a nueve clientes; PD
     limpiarFormulario();input('f-num-clientes',String(count));renderClientesFields();
     const nombres=['Alberto Prueba Uno','Beatriz Prueba Dos','Carlos Prueba Tres','Diana Prueba Cuatro','Elena Prueba Cinco','Fernando Prueba Seis','Gabriela Prueba Siete','Hector Prueba Ocho','Isabel Prueba Nueve'].slice(0,count);
     for(let i=0;i<count;i++) {
-     const cli={nombre:nombres[i],rfc:'PRUEBA123456',curp:'PRUEBA123456789012',idtipo:i%2?'PASAPORTE':'INE',identidad:i%2?'Secretaría de Relaciones Exteriores (SRE)':'Instituto Nacional Electoral',idnum:'IDMEX1234567',domicilio:'San Francisco 25',tel:'5512345678',correo:'prueba@example.com',civil:'SOLTERO(A)'};
+     const cli={nombre:nombres[i],rfc:'PRUEBA123456',curp:'PRUEBA123456789012',idtipo:i%2?'PASAPORTE':'INE',identidad:i%2?'Secretaría de Relaciones Exteriores (SRE)':'Instituto Nacional Electoral',idnum:'IDMEX1234567',domicilio:'San Francisco 25',tel:'5512345678',correo:'prueba@example.com',civil:'SOLTERO'};
      for(const [key,value] of Object.entries(cli))input('f-cli'+i+'-'+key,value);
     }
     for(const [id,value] of Object.entries({'f-inm-direccion':'San Francisco 25','f-inm-alcaldia':'Benito Juárez','f-inm-escritura':'4','f-inm-escritura-fecha':'2024-04-04','f-inm-notario':'Notario de prueba','f-inm-notario-num':'4','f-inm-notario-ciudad':'Ciudad de Mexico','f-inm-folio':'FOLIO-PRUEBA','f-agente':'Asesor de Prueba','f-agente-wa':'5513132323','f-agente-correo':'asesor@example.com','f-con-fecha':'2026-10-27','f-con-vig-inicio':'2026-10-27','f-con-vig-fin':'2027-04-26','f-con-precio':'1000000','f-con-pena':'10'}))input(id,value);

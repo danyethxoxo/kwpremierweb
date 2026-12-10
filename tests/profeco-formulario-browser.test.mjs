@@ -44,7 +44,7 @@ test('PROFECO: divisas, detalles juridicos y fechas por partes se guardan y reab
       await elegir(page,control,'SI');assert.equal(await page.locator('#'+campo).isVisible(),true);
       await page.locator('#'+campo).fill(campo.includes('car-')?'1000':'Prueba');
       await elegir(page,control,'NO');assert.equal(await page.locator('#'+campo).isVisible(),false);
-      assert.equal(await page.locator('#'+campo).inputValue(),'');
+      assert.equal(await page.locator('#'+campo).inputValue(),campo.includes('car-')?'1,000':'Prueba');
     }
     await elegir(page,'f-car-cuota-aplica','SI');await page.locator('#f-car-cuota').fill('1500');await elegir(page,'f-car-cuota-divisa','DLS');
     await page.locator('#f-con-fecha-dia').evaluate(el=>el.closest('details').open=true);
@@ -57,7 +57,7 @@ test('PROFECO: divisas, detalles juridicos y fechas por partes se guardan y reab
     await elegir(page,'f-con-fecha-ano','2025');assert.equal(await page.locator('#f-con-fecha').inputValue(),'');
     assert.equal(await page.locator('#f-con-fecha-dia option[value="29"]').count(),0);
     await elegir(page,'f-con-fecha-dia','28');
-    assert.equal(await page.locator('[data-profeco-fecha-partes] > .kw-select').count(),12);
+    assert.equal(await page.locator('[data-profeco-fecha-partes] > .kw-select').count(),15);
     assert.equal(await page.locator('#f-con-fecha-mes').locator('..').locator('.kw-select-valor').textContent(),'Febrero');
     await page.locator('#f-con-fecha-mes').locator('..').locator('.kw-select-busqueda').click();
     const meses=page.locator('#f-con-fecha-mes').locator('..').locator('.kw-select-menu');
@@ -74,7 +74,7 @@ test('PROFECO: divisas, detalles juridicos y fechas por partes se guardan y reab
     await page.evaluate(()=>guardarComoNuevo('Profeco condiciones QA'));
     const row=await page.evaluate(()=>window.qaRows.at(-1));
     assert.equal(row.datos['f-con-fecha'],'2025-02-28');assert.equal(row.datos['f-nec-inversion-divisa'],'DLS');
-    assert.equal(row.datos['f-car-cuota'],'1500');assert.equal(row.datos['f-car-cuota-divisa'],'DLS');assert.equal(row.datos['f-hip-acreedor'],'');
+    assert.equal(row.datos['f-car-cuota'],'1500');assert.equal(row.datos['f-car-cuota-divisa'],'DLS');assert.equal(row.datos['f-hip-acreedor'],'Prueba');
     await page.evaluate(row=>abrirDocumentoGuardado(row,false),row);await page.waitForTimeout(250);
     assert.equal(await page.locator('#f-con-fecha-dia').inputValue(),'28');assert.equal(await page.locator('#f-con-fecha-mes').inputValue(),'02');
     assert.equal(await page.locator('#f-nec-precio-compra-divisa').inputValue(),'DLS');
@@ -140,7 +140,7 @@ test('PROFECO: identificacion, condiciones, comas y guardado conservan los datos
       await page.locator('#'+valor).fill('1234.50');assert.equal(await page.locator('#'+valor).inputValue(),'1,234.50');
       await elegir(page,selector,nombre==='frente'||nombre==='fondo'?'NO APLICA':'NO');
       assert.equal(await page.locator('#'+valor).isVisible(),false,nombre);
-      assert.equal(await page.locator('#'+valor).inputValue(),'');
+      assert.equal(await page.locator('#'+valor).inputValue(),'1,234.50');
     }
     await elegir(page,'f-car-frente-aplica','SI');await page.locator('#f-car-frente').fill('15.25');
     await page.locator('#f-car-frente').fill('15.257');
@@ -182,7 +182,7 @@ test('PROFECO: identificacion, condiciones, comas y guardado conservan los datos
     delete anterior.datos['f-car-frente-aplica'];delete anterior.datos['f-car-area-libre-unidad'];
     delete anterior.datos['f-con-divisa'];
     await page.evaluate(row=>abrirDocumentoGuardado(row,false),anterior);await page.waitForTimeout(250);
-    assert.equal(await page.locator('#f-car-frente-aplica').inputValue(),'SI');
+    assert.equal(await page.locator('#f-car-frente-aplica').inputValue(),'');
     assert.equal(await page.locator('#f-car-niveles').inputValue(),'PB + 2');
     assert.equal(await page.locator('#f-car-patio').inputValue(),'Patio interior');
     assert.equal(await page.locator('#f-car-area-libre-unidad').inputValue(),'m²');

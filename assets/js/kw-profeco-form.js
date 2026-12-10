@@ -5,12 +5,12 @@
   function selector(nombre) { return porId('f-car-' + nombre + (['frente', 'fondo'].includes(nombre) ? '-aplica' : '')); }
   function medida(nombre) { return porId('f-car-' + nombre + (['frente', 'fondo'].includes(nombre) ? '' : '-m2')); }
   function actualizarCondicionales(borrar) {
+    document.querySelectorAll('[data-profeco-condominio]').forEach(campo=>campo.hidden=!/^S[IÍ]$/i.test(porId('f-inm-condominio')?.value||''));
     condicionales.forEach(nombre => {
       const el = medida(nombre), control = selector(nombre);
       if (!el || !control) return;
       const aplica = control.value === 'SI' || (nombre === 'patio' && control.value && !['NO', 'NO APLICA'].includes(control.value));
       el.closest('.acuerdo-field').hidden = !aplica;
-      if (borrar === control && !aplica) el.value = '';
     });
     const grupos = {
       'f-car-bodega-aplica': ['f-car-bodega'],
@@ -25,10 +25,6 @@
         const el = porId(id), campo = el?.closest('.acuerdo-field');
         if (!campo) return;
         campo.hidden = !aplica;
-        if (borrar === control && !aplica) {
-          el.value = id.endsWith('-divisa') ? 'MXN' : '';
-          if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change', {bubbles:true}));
-        }
       });
     });
     document.querySelectorAll('#acuerdos-form-col .acuerdo-duo').forEach(fila => {
@@ -94,10 +90,11 @@
     const entidad = porId('f-cli' + i + '-identidad');
     const numero = porId('f-cli' + i + '-idnum');
     if (!entidad || !numero) return;
+    if(tipo==='INE')numero.inputMode='numeric';
     const emisores = {INE: 'Instituto Nacional Electoral', PASAPORTE: 'Secretaría de Relaciones Exteriores (SRE)'};
-    if (emisores[tipo] && (cambio || !entidad.value.trim())) entidad.value = emisores[tipo];
+    if (emisores[tipo] && cambio===true) entidad.value = emisores[tipo];
     else if (cambio && Object.values(emisores).includes(entidad.value)) entidad.value = '';
-    if (tipo === 'INE') {
+    if (tipo === 'INE' && cambio) {
       const pos = numero.selectionStart;
       const anterior = numero.value;
       numero.value = 'IDMEX' + anterior.replace(/^IDMEX/i, '').replace(/\D/g, '');
@@ -106,7 +103,7 @@
         const cursor = Math.max(5, Math.min(numero.value.length, pos + (anterior.toUpperCase().startsWith('IDMEX') ? 0 : 5)));
         numero.setSelectionRange(cursor, cursor);
       }
-    } else {
+    } else if(tipo!=='INE') {
       numero.inputMode = 'text';
       if (cambio) numero.value = numero.value.replace(/^IDMEX/i, '');
     }
@@ -146,21 +143,14 @@
     menus();
   }
   function leer(el) {
-    if (!el || el.closest('.acuerdo-field[hidden]')) return '';
-    return el.hasAttribute('data-kw-miles') ? el.value.replace(/,/g, '') : el.value || '';
+    if (!el) return '';
+    return el.hasAttribute('data-kw-miles') ? el.value.replace(/,/g, '') : String(el.value ?? '');
   }
   function prepararDatos(original) {
     const datos = {...original};
     if (!datos['f-con-divisa']) datos['f-con-divisa'] = 'MXN';
     ['f-nec-precio-compra-divisa', 'f-nec-inversion-divisa', 'f-car-cuota-divisa'].forEach(id => { if (!datos[id]) datos[id] = 'MXN'; });
-    const inferir = (control, campos) => {
-      if (!(control in datos)) datos[control] = campos.some(id => String(datos[id] || '').trim()) ? 'SI' : '';
-    };
-    inferir('f-car-bodega-aplica', ['f-car-bodega']);
-    inferir('f-car-cuota-aplica', ['f-car-cuota']);
-    inferir('f-suc-aplica', ['f-suc-herederos', 'f-suc-albacea', 'f-suc-estatus', 'f-suc-restricciones']);
-    if (!datos['f-hip-gravamen'] && ['acreedor','importe','mensualidad','plazo','estatus'].some(id => datos['f-hip-' + id])) datos['f-hip-gravamen'] = 'SI';
-    if (!datos['f-jui-proceso'] && ['tipo','usufructo','embargo'].some(id => datos['f-jui-' + id])) datos['f-jui-proceso'] = 'SI';
+    Object.entries(datos).forEach(([id,v])=>{const el=porId(id);if(el?.tagName==='SELECT')global.kwProfecoDatos.asignar(el,v);});
     ['niveles', 'pisos', 'viviendas', 'recamaras', 'estacionamientos'].forEach(nombre => {
       const id = 'f-car-' + nombre, el = porId(id), valor = String(datos[id] ?? '');
       // Conservar textos de borradores que antes permitian captura libre.
@@ -169,7 +159,7 @@
     });
     ['frente', 'fondo'].forEach(nombre => {
       const id = 'f-car-' + nombre;
-      if (!(id + '-aplica' in datos)) datos[id + '-aplica'] = datos[id] ? (/^NO(?: APLICA)?$/i.test(datos[id]) ? 'NO APLICA' : 'SI') : '';
+      // La medida no implica una respuesta afirmativa ni convierte NO en NO APLICA.
     });
     // Los borradores anteriores capturaban patio como texto libre.
     const patio = porId('f-car-patio');
@@ -179,7 +169,7 @@
       opcion.dataset.anterior = '1'; patio.add(opcion);
     }
     if (!datos['f-car-area-libre-unidad']) {
-      const area = String(datos['f-car-area-libre'] || '');
+      const area = String(datos['f-car-area-libre'] ?? '');
       datos['f-car-area-libre-unidad'] = /m\s*[2²]/i.test(area) ? 'm²' : '%';
       datos['f-car-area-libre'] = area.replace(/\s*(?:m\s*[2²]|%)\s*$/i, '').trim();
     }
@@ -205,7 +195,7 @@
     const el = e.target;
     if (el.matches('#acuerdos-form-col [data-kw-miles]')) formatear(el);
     const cliente = el.id?.match(/^f-cli(\d+)-idnum$/);
-    if (cliente) identificacion(cliente[1], false);
+    if (cliente) identificacion(cliente[1], 'entrada');
   }, true);
   document.addEventListener('change', e => {
     const cliente = e.target.id?.match(/^f-cli(\d+)-idtipo$/);

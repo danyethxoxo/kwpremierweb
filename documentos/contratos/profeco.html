@@ -104,7 +104,8 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
 <script src="/assets/js/kw-documentos-campos.js?v=20261027profeco"></script>
 <link rel="stylesheet" href="/assets/css/kw-select-busqueda.css?v=20261016campo">
 <script src="/assets/js/kw-select-busqueda.js?v=20261110portal"></script>
-<script src="/assets/js/kw-profeco-form.js?v=20261027buscarfecha"></script>
+<script src="/assets/js/kw-profeco-datos.js?v=20261210integridad"></script>
+<script src="/assets/js/kw-profeco-form.js?v=20261210integridad"></script>
 <link rel="stylesheet" href="/assets/css/kw-contrato-documento.css?v=20261210profeco">
 <script src="/assets/js/kw-contrato-documento.js?v=20261030kwred"></script>
 <link rel="stylesheet" href="/assets/css/kw-contratos-experiencia-v2.css?v=20261030kwred">
@@ -193,9 +194,9 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
       <label>¿Cuántos consumidores (clientes) son?</label>
       <select id="f-num-clientes" onchange="renderClientesFields(); updatePreview();"></select>
     </div>
-    <p class="acuerdo-nota">Los datos de cada uno se piden abajo, en &laquo;Datos del consumidor&raquo;.</p>
+    <div class="acuerdo-field" ><label for="f-origen-id">Identificador del documento de origen</label><input type="text" id="f-origen-id" oninput="updatePreview()" onchange="updatePreview()" /></div><p class="acuerdo-nota">Los datos de cada uno se piden abajo, en &laquo;Datos del consumidor&raquo;.</p>
     <div class="acuerdo-field">
-      <label>Ciudad donde se firma</label>
+      <label>Lugar donde se firma</label>
       <input type="text" id="f-con-ciudad" oninput="updatePreview()"  />
     </div>
     <div class="acuerdo-field">
@@ -217,7 +218,7 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
       <label>Nombre del agente</label>
       <input type="text" id="f-agente" oninput="updatePreview()"  />
     </div>
-    <div class="acuerdo-duo">
+    <div class="acuerdo-field" ><label for="f-agente-genero">Género del profesional</label><select id="f-agente-genero" onchange="updatePreview()"><option value="">Sin especificar</option><option value="femenino">Femenino</option><option value="masculino">Masculino</option></select></div><div class="acuerdo-duo">
     <div class="acuerdo-field">
       <label>WhatsApp del agente</label>
       <input type="text" id="f-agente-wa" oninput="updatePreview()"  />
@@ -265,14 +266,20 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
     </div>
     </div>
     <div class="acuerdo-field">
-      <label>Folio de inscripción en el RPP</label>
-      <input type="text" id="f-inm-folio" oninput="updatePreview()"  />
+      <label>Folios reales (uno por línea, con descripción)</label>
+      <textarea id="f-inm-folio" oninput="updatePreview()" rows="3"></textarea>
     </div>
     <div class="acuerdo-field">
       <label>¿Está en régimen de condominio?</label>
       <select id="f-inm-condominio" onchange="updatePreview()"><option value="" disabled selected hidden>Elige una opción</option><option value="SI">SÍ</option><option value="NO">NO</option></select>
     </div>
-      </div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-escritura">Escritura del régimen de condominio</label><input type="text" id="f-cond-escritura" oninput="updatePreview()" onchange="updatePreview()" /></div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-fecha">Fecha del régimen de condominio</label><input type="hidden" id="f-cond-fecha" oninput="updatePreview()" onchange="updatePreview()" data-profeco-fecha/></div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-notario">Notario del régimen de condominio</label><input type="text" id="f-cond-notario" oninput="updatePreview()" onchange="updatePreview()" /></div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-numero">Número de notaría del régimen</label><input type="text" id="f-cond-numero" oninput="updatePreview()" onchange="updatePreview()" /></div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-entidad">Entidad del régimen de condominio</label><input type="text" id="f-cond-entidad" oninput="updatePreview()" onchange="updatePreview()" /></div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-registro">Datos completos de inscripción en el RPP</label><input type="text" id="f-cond-registro" oninput="updatePreview()" onchange="updatePreview()" /></div>
+<div class="acuerdo-field" data-profeco-condominio><label for="f-cond-areas">Referencia a áreas comunes y porcentaje de indiviso</label><input type="text" id="f-cond-areas" oninput="updatePreview()" onchange="updatePreview()" /></div>      </div>
     </details>
     <details class="acuerdo-grupo">
       <summary>Inmueble: necesidades del cliente</summary>
@@ -281,7 +288,7 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
       <label>¿Hace cuánto compró?</label>
       <input type="text" id="f-nec-tiempo-compra" oninput="updatePreview()"  />
     </div>
-    <div class="acuerdo-duo kw-precio-divisa"><div class="acuerdo-field"><label>¿En qué precio compró?</label><div class="kw-importe"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" data-kw-miles id="f-nec-precio-compra" oninput="updatePreview()"  /></div></div><div class="acuerdo-field"><label for="f-nec-precio-compra-divisa">Divisa</label><select id="f-nec-precio-compra-divisa" onchange="updatePreview()"><option value="MXN">MXN</option><option value="DLS">DLS</option></select></div></div>
+    <div class="acuerdo-duo kw-precio-divisa"><div class="acuerdo-field"><label>¿Por qué precio compró la propiedad?</label><div class="kw-importe"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" data-kw-miles id="f-nec-precio-compra" oninput="updatePreview()"  /></div></div><div class="acuerdo-field"><label for="f-nec-precio-compra-divisa">Divisa</label><select id="f-nec-precio-compra-divisa" onchange="updatePreview()"><option value="MXN">MXN</option><option value="DLS">DLS</option></select></div></div>
     <div class="acuerdo-field">
       <label>¿Ha remodelado?</label>
       <select id="f-nec-remodelo" onchange="updatePreview()"><option value="" disabled selected hidden>Elige una opción</option><option value="SI">SÍ</option><option value="NO">NO</option></select>
@@ -294,7 +301,7 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
     <div class="acuerdo-field">
       <label>¿Cuánto tiempo lleva vendiéndola?</label>
       <input type="text" id="f-nec-tiempo-venta" oninput="updatePreview()"  />
-    </div>
+    </div><div class="acuerdo-field" ><label for="f-nec-tiempo-venta-unidad">Unidad del tiempo en venta</label><select id="f-nec-tiempo-venta-unidad" onchange="updatePreview()"><option value="">Sin especificar</option><option value="días">Días</option><option value="meses">Meses</option><option value="años">Años</option></select></div>
     <div class="acuerdo-duo">
     <div class="acuerdo-field">
       <label>¿Programa de Protección Civil?</label>
@@ -325,7 +332,7 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
       <summary>Inmueble: características</summary>
       <div class="acuerdo-grupo-cuerpo">
     <div class="acuerdo-duo">
-    <div class="acuerdo-field">
+    <div class="acuerdo-field" ><label for="f-car-posicion">Posición del inmueble</label><select id="f-car-posicion" onchange="updatePreview()"><option value="">Sin especificar</option><option value="EXTERIOR">Exterior</option><option value="INTERIOR">Interior</option></select></div><div class="acuerdo-field" ><label for="f-car-amenidades">¿Cuenta con amenidades?</label><select id="f-car-amenidades" onchange="updatePreview()"><option value="">Sin especificar</option><option value="SI">Sí</option><option value="NO">No</option><option value="NO APLICA">No aplica</option></select></div><div class="acuerdo-field">
       <label>Terreno (m²)</label>
       <input type="text" inputmode="decimal" data-kw-miles id="f-car-terreno" oninput="updatePreview()"  />
     </div>
@@ -392,7 +399,7 @@ html:not(.kw-auth-ok) body { visibility: hidden; }
     </div>
     <div class="acuerdo-field">
       <label>Estado de conservación</label>
-      <select id="f-car-conservacion" onchange="updatePreview()"><option value="" disabled selected hidden>Elige una opción</option><option value="EXCELENTE">EXCELENTE</option><option value="BUENO">BUENO</option><option value="REGULAR">REGULAR</option><option value="MALO">MALO</option></select>
+      <select id="f-car-conservacion" onchange="updatePreview()"><option value="" disabled selected hidden>Elige una opción</option><option value="EXCELENTE">EXCELENTE</option><option value="BUENO">BUENO</option><option value="REGULAR">REGULAR</option><option value="REGULAR - BUENO">REGULAR - BUENO</option><option value="MALO">MALO</option></select>
     </div>
     <div class="acuerdo-field">
       <label>Recámaras</label>
@@ -942,7 +949,7 @@ function numeroALetra(num) {
 //    su cantidad en letra, y fechas en mayúsculas ──
 function gv(id) {
   const el = document.getElementById(id);
-  const valor = el && !el.closest('.acuerdo-field[hidden]') ? (el.value || '').trim() : '';
+  const valor = el ? String(el.value ?? '').trim() : '';
   return el?.tagName === 'SELECT' && valor === 'SI' ? 'SÍ' : valor;
 }
 
@@ -953,11 +960,13 @@ function letrasEnteras(num) {
 }
 
 function dinero(v, divisa = 'MXN') {
+  if(String(v??'').trim()&&!window.kwProfecoDatos.precision(v))return String(v).trim();
   const n = parseFloat(String(v).replace(/,/g, ''));
-  if (isNaN(n)) return '';
-  const cents = Math.round((n - Math.floor(n)) * 100);
+  if (isNaN(n)) return String(v??'').trim();
+  const redondeado=Math.round((n+Number.EPSILON)*100),entero=Math.floor(redondeado/100);
+  const cents = redondeado%100;
   return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    + (divisa === 'DLS' ? ' DLS (' : ' M.N. (') + letrasEnteras(n) + ' ' + String(cents).padStart(2, '0')
+    + (divisa === 'DLS' ? ' DLS (' : ' M.N. (') + letrasEnteras(entero) + ' ' + String(cents).padStart(2, '0')
     + (divisa === 'DLS' ? '/100 DÓLARES ESTADOUNIDENSES)' : '/100 PESOS MEXICANOS)');
 }
 
@@ -965,19 +974,22 @@ function letrasPorcentaje(n) {
   const ent = Math.floor(n);
   const dec = Math.round((n - ent) * 100);
   let s = letrasEnteras(ent);
-  if (dec > 0) s += ' PUNTO ' + letrasEnteras(dec);
+  if (dec > 0) s += ' PUNTO ' + (dec<10?'CERO ':'') + letrasEnteras(dec);
   return s + ' POR CIENTO';
 }
 
 function pct(v) {
+  if(String(v??'').trim()&&!window.kwProfecoDatos.precision(v))return String(v).trim();
   const n = parseFloat(String(v).replace(/,/g, ''));
   if (isNaN(n)) return '';
-  return n.toFixed(2) + '% (' + letrasPorcentaje(n) + ')';
+  return n.toFixed(2) + ' % (' + letrasPorcentaje(n) + ')';
 }
 
 function numConLetra(v) {
-  const n = parseFloat(String(v).replace(/,/g, ''));
-  if (isNaN(n)) return '';
+  const fuente=String(v??'').trim();
+  if(!/^\d+(?:,\d{3})*$/.test(fuente))return fuente;
+  const n = Number(fuente.replace(/,/g,''));
+  if(!Number.isSafeInteger(n))return fuente;
   return n.toLocaleString('es-MX') + ' (' + letrasEnteras(n) + ')';
 }
 
@@ -994,7 +1006,7 @@ function fechaTexto(iso) {
 // que es como viene el formato en papel.
 function dato(v) {
   const s = (v == null ? '' : String(v)).trim();
-  return s || 'NO APLICA';
+  return s?escapeHtml(s):'Sin información';
 }
 
 function updatePrecioLetra() {
@@ -1030,6 +1042,7 @@ function refrescarSelects() {
 // y se recuerda para que cada documento nuevo lo traiga ya puesto (sin
 // esto, "Crear nuevo documento" lo dejaría en blanco).
 let agenteDeLaSesion = '';
+let contactoDeLaSesion={};
 
 async function cargarAgenteDeLaSesion() {
   try {
@@ -1038,11 +1051,14 @@ async function cargarAgenteDeLaSesion() {
     const id = u && u.data && u.data.user && u.data.user.id;
     if (!id) return;
     const r = await window.kwSupabase
-      .from('profiles').select('nombre, apellido').eq('id', id).single();
+      .from('profiles').select('nombre, apellido, whatsapp, email').eq('id', id).single();
     if (r.error || !r.data) return;
     agenteDeLaSesion = ((r.data.nombre || '') + ' ' + (r.data.apellido || '')).trim();
+    contactoDeLaSesion={whatsapp:r.data.whatsapp||'',email:r.data.email||''};
     const el = document.getElementById('f-agente');
-    if (el && agenteDeLaSesion && !el.value.trim() && !documentoActualId) {
+    if (el && agenteDeLaSesion && !el.value.trim() && !documentoActualId && !new URLSearchParams(location.search).has('doc')) {
+      const wa=document.getElementById('f-agente-wa'),correo=document.getElementById('f-agente-correo');
+      if(wa&&!wa.value)wa.value=r.data.whatsapp||'';if(correo&&!correo.value)correo.value=r.data.email||'';
       el.value = agenteDeLaSesion;
       updatePreview();
     }
@@ -1083,11 +1099,6 @@ function alVigenciaInicio() {
 // Lo que no se paga a la firma del contrato privado se paga al
 // escriturar, así que el segundo porcentaje se completa solo.
 function alPagoPrivado() {
-  const priv = parseFloat(gv('f-con-pago-privado').replace(/,/g, ''));
-  const esc = document.getElementById('f-con-pago-escrituras');
-  if (esc && !isNaN(priv) && priv >= 0 && priv <= 100) {
-    esc.value = String(Math.round((100 - priv) * 100) / 100);
-  }
   updatePreview();
 }
 
@@ -1102,20 +1113,21 @@ function formatFechaLarga(iso) {
 
 // ── Campo con estilo: rojo si vacío, negro si lleno ──
 function campo(val, placeholder) {
-  if (val && val.trim()) {
-    return `<span class="doc-campo filled">${escapeHtml(val.trim())}</span>`;
+  if (val != null && String(val).trim()) {
+    return `<span class="doc-campo filled">${escapeHtml(String(val).trim())}</span>`;
   }
   return `<span class="doc-campo">${placeholder}</span>`;
 }
 
 // ── Campos de cada consumidor, según cuántos sean ──
-const SUFIJOS_CLIENTE = ['nombre', 'curp', 'rfc', 'idtipo', 'identidad', 'idnum', 'civil', 'domicilio', 'correo', 'tel'];
+const SUFIJOS_CLIENTE = ['nombre', 'curp', 'rfc', 'idtipo', 'identidad', 'idnum', 'civil', 'genero', 'domicilio', 'correo', 'tel'];
 const OPC_IDTIPO = ['INE', 'PASAPORTE', 'CÉDULA PROFESIONAL', 'LICENCIA DE CONDUCIR'];
-const OPC_CIVIL = ['SOLTERO(A)', 'CASADO(A) EN SOCIEDAD CONYUGAL', 'CASADO(A) EN SEPARACIÓN DE BIENES', 'DIVORCIADO(A)', 'VIUDO(A)', 'CONCUBINATO'];
+const OPC_CIVIL = ['SOLTERO','SOLTERA','CASADO EN SOCIEDAD CONYUGAL','CASADA EN SOCIEDAD CONYUGAL','CASADO EN SEPARACIÓN DE BIENES','CASADA EN SEPARACIÓN DE BIENES','DIVORCIADO','DIVORCIADA','VIUDO','VIUDA','CONCUBINATO'];
 
 function opcionesDe(lista, valor) {
+  if(valor&&!lista.includes(valor))lista=lista.concat(valor);
   return '<option value="" disabled selected hidden>Elige una opción</option>' + lista.map(o =>
-    `<option value="${o}"${o === valor ? ' selected' : ''}>${o}</option>`).join('');
+    `<option value="${escapeHtml(o)}"${o === valor ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('');
 }
 
 function renderClientesFields() {
@@ -1163,6 +1175,7 @@ function renderClientesFields() {
         <label>Número de identificación</label>
         <input type="text" id="f-cli${i}-idnum" value="${v('idnum')}" oninput="updatePreview()" />
       </div>
+<div class="acuerdo-field"><label>Género del consumidor</label><select id="f-cli${i}-genero" onchange="updatePreview()">${opcionesDe(['femenino','masculino'],v('genero'))}</select></div>
       <div class="acuerdo-field">
         <label>Estado civil</label>
         <select id="f-cli${i}-civil" onchange="updatePreview()">${opcionesDe(OPC_CIVIL, v('civil'))}</select>
@@ -1209,7 +1222,8 @@ function bloquesDocumentoProfeco() {
     if(original.matches('ol,ul')){
       for(const [i,hijo] of [...original.children].entries()){
         const lista=original.cloneNode(false);if(lista.tagName==='OL')lista.start=i+1;
-        lista.append(hijo.cloneNode(true));lista.dataset.profecoSeccion=seccion;lista.dataset.kwParrafo=String(++indice);bloques.push(lista);
+        const item=hijo.cloneNode(true);if(lista.tagName==='OL'){lista.style.listStyle='none';const numero=document.createElement('span');numero.textContent=(i+1)+'. ';item.prepend(numero);}
+        lista.append(item);lista.dataset.profecoSeccion=seccion;lista.dataset.kwParrafo=String(++indice);bloques.push(lista);
       }return;
     }
     const bloque=original.cloneNode(true);bloque.dataset.profecoSeccion=seccion;
@@ -1238,9 +1252,11 @@ function updatePreview() {
   const raw = document.getElementById('contrato-raw');
   if (!raw) return;
 
+  const D=window.kwProfecoDatos;
+  const notarioConstitutivo='Andrés Hoffmann Palomar';
   const n = parseInt(gv('f-num-clientes') || '1') || 1;
   const clientes = [];
-  for (let i = 0; i < n; i++) clientes.push(datosCliente(i));
+  for (let i = 0; i < n; i++) clientes.push({...datosCliente(i),nombre:D.nombre(datosCliente(i).nombre)});
   const nombres = clientes.map(c => c.nombre).filter(Boolean);
   const nombresTxt = nombres.length
     ? nombres.join(', ').replace(/,([^,]*)$/, nombres.length > 1 ? ' y$1' : '$1')
@@ -1248,21 +1264,24 @@ function updatePreview() {
   const varios = n > 1;
   // Las clausulas conservan la denominacion conjunta de el Cliente.
 
-  const agente        = gv('f-agente');
+  const agente        = D.nombre(gv('f-agente'));
+  const agenteFemenino=gv('f-agente-genero')==='femenino';
+  const todasMujeres=clientes.every(c=>D.genero(c)==='femenino');
   const agenteWa      = gv('f-agente-wa');
   const agenteCorreo  = gv('f-agente-correo');
 
-  const dir           = gv('f-inm-direccion');
+  const dir           = D.direccion(gv('f-inm-direccion'));
   const alcaldia      = gv('f-inm-alcaldia');
   const escritura     = numConLetra(gv('f-inm-escritura'));
   const escrituraFec  = fechaTexto(gv('f-inm-escritura-fecha'));
-  const notario       = gv('f-inm-notario');
+  const notario       = D.nombre(D.tituloNotario(gv('f-inm-notario')));
   const notarioNum    = numConLetra(gv('f-inm-notario-num'));
-  const notarioCiudad = gv('f-inm-notario-ciudad');
-  const ciudadNotarial = /^ciudad de m[eé]xico$/i.test(notarioCiudad)
-    ? 'de la ' + campo('Ciudad de México', 'Ciudad del notario')
+  const notarioCiudad = D.ciudad(gv('f-inm-notario-ciudad'));
+  const ciudadNotarial = /^ciudad de /i.test(notarioCiudad)
+    ? 'de la ' + campo(notarioCiudad, 'Ciudad del notario')
     : 'de la ciudad de ' + campo(notarioCiudad, 'Ciudad del notario');
-  const folioRpp      = gv('f-inm-folio');
+  const foliosRpp=D.folios(gv('f-inm-folio'));
+  const folioRpp=D.unir(foliosRpp);
   const condominio    = gv('f-inm-condominio');
 
   const precio        = dinero(gv('f-con-precio'), gv('f-con-divisa') || 'MXN');
@@ -1275,7 +1294,7 @@ function updatePreview() {
   const pena          = pct(gv('f-con-pena'));
   const mercadotecnia = gv('f-con-mercadotecnia');
   const publicidad    = gv('f-con-publicidad');
-  const ciudadFirma   = gv('f-con-ciudad');
+  const ciudadFirma   = D.ciudad(gv('f-con-ciudad'));
   const fechaFirma    = fechaTexto(gv('f-con-fecha'));
 
   // ── Declaración II, inciso a: uno por consumidor ──
@@ -1289,10 +1308,10 @@ function updatePreview() {
     + `identificación oficial tipo ${campo(c.idtipo, 'Tipo de identificación')} `
     + `número ${campo(c.idnum, 'Número de identificación')}, `
     + `expedida por ${emisor(c.identidad)}, `
-    + `con domicilio en ${campo(c.domicilio, 'Domicilio para notificaciones')}, `
+    + `con domicilio en ${campo(D.direccion(c.domicilio), 'Domicilio para notificaciones')}, `
     + `teléfono ${campo(c.tel, 'Teléfono móvil')}, `
     + `correo electrónico ${campo(c.correo, 'Correo electrónico')}, `
-    + `estado civil ${campo(c.civil, 'Estado civil')}`;
+    + `estado civil ${campo(D.civil(c), 'Estado civil')}`;
 
   const declaracionesClientes = clientes.map((c, i) => `
     <div class="profeco-cliente-inicio" data-profeco-cliente="${i}">
@@ -1300,24 +1319,26 @@ function updatePreview() {
       <div class="doc-p"><strong>a.</strong> Es una persona física mayor de edad, con capacidad jurídica suficiente para suscribir el presente Contrato, con los datos siguientes:</div>
       <div class="doc-p">${i + 1}. ${campo(c.nombre, 'Nombre completo del consumidor')}, con ${datosDe(c)}.</div>
     </div>
-    <div class="doc-p"><strong>b.</strong> Es legítimo propietario del inmueble ubicado en ${campo(dir, 'Dirección del inmueble')}, acreditándolo con la escritura pública número ${campo(escritura, 'Número de escritura')}, de fecha ${campo(escrituraFec, 'Fecha de la escritura')}, otorgada ante la fe del Licenciado ${campo(notario, 'Notario')}, Notario Público número ${campo(notarioNum, 'Número de notario')} ${ciudadNotarial}, misma que se encuentra debidamente inscrita en el Registro Público de la Propiedad bajo el folio real número ${campo(folioRpp, 'Folio de inscripción en el RPP')} (en adelante el &ldquo;Inmueble&rdquo;).</div>
+    <div class="doc-p"><strong>b.</strong> Es legítim${D.genero(c)==='femenino'?'a':'o'} propietari${D.genero(c)==='femenino'?'a':'o'} del inmueble ubicado en ${campo(dir, 'Dirección del inmueble')}, acreditándolo con la escritura pública número ${campo(escritura, 'Número de escritura')}, de fecha ${campo(escrituraFec, 'Fecha de la escritura')}, otorgada ante la fe ${/^Licenciada/i.test(notario)?'de la':'del'} ${campo(notario, 'Notario')}, Notario Público número ${campo(notarioNum, 'Número de notario')} ${ciudadNotarial}, misma que se encuentra debidamente inscrita en el Registro Público de la Propiedad bajo ${foliosRpp.length>1?'los folios reales números':'el folio real número'} ${campo(folioRpp, 'Folio de inscripción en el RPP')} (en adelante el &ldquo;Inmueble&rdquo;).</div>
     <div class="doc-p"><strong>c.</strong> Pone a disposición del Intermediario en copia simple la documentación que garantiza la legítima propiedad del Inmueble para la integración del expediente técnico. La entrega de documentos originales se hará únicamente al notario que formalice la operación de compraventa.</div>
     <div class="doc-p"><strong>d.</strong> El Inmueble ${campo(condominio, 'SÍ / NO')} está sujeto a régimen de propiedad en condominio.</div>
+    ${condominio==='SÍ'?'<div class="doc-p profeco-regimen-datos"><strong>Datos del régimen de condominio:</strong> Escritura pública número '+campo(gv('f-cond-escritura'),'Número de escritura')+', de fecha '+campo(fechaTexto(gv('f-cond-fecha')),'Fecha de otorgamiento')+', ante la fe de '+campo(D.nombre(D.tituloNotario(gv('f-cond-notario'))),'Nombre del notario')+', Notario Público número '+campo(gv('f-cond-numero'),'Número de notaría')+', '+campo(D.ciudad(gv('f-cond-entidad')),'Entidad')+'. Inscripción en el RPP: '+campo(D.direccion(gv('f-cond-registro')),'Datos registrales completos')+'. '+campo(gv('f-cond-areas'),'Referencia a áreas comunes e indiviso')+'</div>':''}
     <div class="doc-p"><strong>e.</strong> El Inmueble cuenta con las características e información que se mencionan en el Anexo B del presente Contrato.</div>
 
   `).join('');
 
   // ── Anexo B: características, en el mismo acomodo del formato ──
+  const medidaEstado=(control,medida)=>[gv(control),gv(medida)].filter(Boolean).join(' · ');
   const fila = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
-  const et = (rotulo, valor) => `<span class="doc-etiqueta">${rotulo}:</span> ${dato(valor)}`;
+  const et = (rotulo, valor) => `<span class="doc-etiqueta">${rotulo}${rotulo.endsWith('?')?'':':'}</span> ${dato(valor)}`;
 
   const caracteristicas = `
     <table class="doc-tabla">
-      ${fila(et('Terreno m²', gv('f-car-terreno')), et('Recámaras', gv('f-car-recamaras')), et('Elevador', gv('f-car-elevador')))}
-      ${fila(et('Frente (m)', gv('f-car-frente')), et('Sala', gv('f-car-sala')), et('Vigilancia', gv('f-car-vigilancia')))}
-      ${fila(et('Fondo (m)', gv('f-car-fondo')), et('Comedor', gv('f-car-comedor')), et('CCTV', gv('f-car-cctv')))}
-      ${fila(et('Construcción m²', gv('f-car-construccion')), et('Cocina', gv('f-car-cocina')), et('Cuota de mantenimiento', gv('f-car-cuota') ? dinero(gv('f-car-cuota'), gv('f-car-cuota-divisa')) : gv('f-car-cuota-aplica')))}
-      ${fila(et('Uso de suelo', gv('f-car-uso-suelo')), et('Bodega m²', gv('f-car-bodega') || gv('f-car-bodega-aplica')), et('Administración', gv('f-car-administracion')))}
+      ${fila(et('Terreno (m²)', gv('f-car-terreno')), et('Recámaras', gv('f-car-recamaras')), et('Elevador', gv('f-car-elevador')))}
+      ${fila(et('Frente (m)', medidaEstado('f-car-frente-aplica','f-car-frente')), et('Sala', gv('f-car-sala')), et('Vigilancia', gv('f-car-vigilancia')))}
+      ${fila(et('Fondo (m)', medidaEstado('f-car-fondo-aplica','f-car-fondo')), et('Comedor', gv('f-car-comedor')), et('CCTV', gv('f-car-cctv')))}
+      ${fila(et('Construcción (m²)', gv('f-car-construccion')), et('Cocina', gv('f-car-cocina')), et('Cuota de mantenimiento', gv('f-car-cuota') ? dinero(gv('f-car-cuota'), gv('f-car-cuota-divisa')) : gv('f-car-cuota-aplica')))}
+      ${fila(et('Uso de suelo', gv('f-car-uso-suelo')), et('Bodega (m²)', medidaEstado('f-car-bodega-aplica','f-car-bodega')), et('Administración', gv('f-car-administracion')))}
       ${fila(et('Densidad', gv('f-car-densidad')), et('Roof garden', gv('f-car-roof')) + ' &nbsp; ' + et('m²', gv('f-car-roof-m2')), et('Sala de cine', gv('f-am-cine')))}
       ${fila(et('Pisos en el edificio', gv('f-car-pisos')), et('Jardín', gv('f-car-jardin')) + ' &nbsp; ' + et('m²', gv('f-car-jardin-m2')), et('Gimnasio', gv('f-am-gimnasio')))}
       ${fila(et('Niveles permitidos', gv('f-car-niveles')), et('Patio', gv('f-car-patio')) + ' &nbsp; ' + et('m²', gv('f-car-patio-m2')), et('Alberca', gv('f-am-alberca')))}
@@ -1325,7 +1346,7 @@ function updatePreview() {
       ${fila(et('Área libre (' + (gv('f-car-area-libre-unidad') || '%') + ')', gv('f-car-area-libre')), et('Instalación de gas', gv('f-car-gas')), et('Salón de fiestas', gv('f-am-fiestas')))}
       ${fila(et('Altura (m)', gv('f-car-altura')), et('Portero', gv('f-car-portero')), et('Canchas deportivas', gv('f-am-canchas')))}
       ${fila(et('Estado de conservación', gv('f-car-conservacion')), et('Otras amenidades', gv('f-am-otras')), et('Centro de negocios', gv('f-am-negocios')))}
-      ${fila('', '', et('Área para niños', gv('f-am-ninos')))}
+      ${fila(et('Posición del inmueble',gv('f-car-posicion')),et('Amenidades',gv('f-car-amenidades')),et('Área para niños', gv('f-am-ninos')))}
     </table>`;
 
   const juridica = `
@@ -1370,15 +1391,15 @@ function updatePreview() {
 
   const cellIntermediario = firmaCell(
     '<span class="doc-firma-bold">INMUEBLES VALLE PREMIUM, S.A.P.I. DE C.V.</span>',
-    'REPRESENTADA EN ESTE ACTO POR<br>GUSTAVO SOLARES CAMPOS'
+    'REPRESENTADA EN ESTE ACTO POR<br>Gustavo Solares Campos'
   );
   const cellMca = firmaCell(
-    '<span class="doc-firma-bold">MARÍA FERNANDA PACHECO BAÑOS</span>',
+    '<span class="doc-firma-bold">María Fernanda Pacheco Baños</span>',
     'MCA KW PREMIER'
   );
   const cellProfesional = firmaCell(
     campo(agente, 'Nombre del agente'),
-    'EL PROFESIONAL ASIGNADO<br><span class="doc-firma-bold">KW PREMIER</span>'
+    (agenteFemenino?'LA PROFESIONAL ASIGNADA':'EL PROFESIONAL ASIGNADO')+'<br><span class="doc-firma-bold">KW PREMIER</span>'
   );
 
   function filasDeFirmas(celdas) {
@@ -1401,18 +1422,18 @@ function updatePreview() {
   raw.innerHTML = `
     ${encabezado}
 
-    <div class="doc-intro">CONTRATO DE ADHESIÓN DE PRESTACIÓN DE SERVICIOS DE INTERMEDIACIÓN PARA LA COMPRAVENTA DE INMUEBLES DESTINADOS A CASA HABITACIÓN, QUE CELEBRAN POR UNA PARTE LA SOCIEDAD DENOMINADA INMUEBLES VALLE PREMIUM, S.A.P.I. DE C.V., REPRESENTADA EN ESTE ACTO POR GUSTAVO SOLARES CAMPOS, LA CUAL OPERA CON EL NOMBRE COMERCIAL DE KW PREMIER, A QUIEN EN LO SUCESIVO SE LE DENOMINARÁ EL &ldquo;INTERMEDIARIO&rdquo; O EL &ldquo;PROVEEDOR&rdquo;, Y POR LA OTRA PARTE ${campo(nombresTxt, 'NOMBRE DEL CONSUMIDOR')}, ${varios ? 'A QUIENES EN LO SUCESIVO SE LES DENOMINARÁ CONJUNTAMENTE' : 'A QUIEN EN LO SUCESIVO SE LE DENOMINARÁ'} EL &ldquo;CLIENTE&rdquo; O EL &ldquo;CONSUMIDOR&rdquo; DE MANERA INDISTINTA, SUJETÁNDOSE A LAS SIGUIENTES DECLARACIONES Y CLÁUSULAS:</div>
+    <div class="doc-intro">CONTRATO DE ADHESIÓN DE PRESTACIÓN DE SERVICIOS DE INTERMEDIACIÓN PARA LA COMPRAVENTA DE INMUEBLES DESTINADOS A CASA HABITACIÓN, QUE CELEBRAN POR UNA PARTE LA SOCIEDAD DENOMINADA INMUEBLES VALLE PREMIUM, S.A.P.I. DE C.V., REPRESENTADA EN ESTE ACTO POR Gustavo Solares Campos, LA CUAL OPERA CON EL NOMBRE COMERCIAL DE KW PREMIER, A QUIEN EN LO SUCESIVO SE LE DENOMINARÁ EL &ldquo;INTERMEDIARIO&rdquo; O EL &ldquo;PROVEEDOR&rdquo;, Y POR LA OTRA PARTE ${campo(nombresTxt, 'NOMBRE DEL CONSUMIDOR')}, ${varios ? 'A QUIENES EN LO SUCESIVO SE LES DENOMINARÁ CONJUNTAMENTE' : 'A QUIEN EN LO SUCESIVO SE LE DENOMINARÁ'} EL &ldquo;CLIENTE&rdquo; O EL &ldquo;CONSUMIDOR&rdquo; DE MANERA INDISTINTA, SUJETÁNDOSE A LAS SIGUIENTES DECLARACIONES Y CLÁUSULAS:</div>
 
     <div class="doc-seccion profeco-declaraciones-titulo">DECLARACIONES</div>
 
     <div class="doc-p"><strong>I. Declara el Intermediario, por conducto de su apoderado legal, que:</strong></div>
-    <div class="doc-p"><strong>a.</strong> Es una persona moral constituida bajo las leyes de los Estados Unidos Mexicanos mediante escritura pública número 22,047 otorgada ante la fe del Licenciado Andrés Hoffmann Palomar, Notario Público número 122 del Estado de México el día 12 de diciembre de 2016, la cual se encuentra debidamente inscrita en el Registro Público de la Propiedad y del Comercio bajo el folio mercantil electrónico N-2016043173.</div>
-    <div class="doc-p"><strong>b.</strong> Su apoderado legal cuenta con las facultades suficientes para suscribir el presente Contrato tal y como lo acredita con la escritura pública número 22,047 de fecha 12 de diciembre de 2016, otorgada ante la fe del Licenciado ANDRÉS HOFFMAN PALOMAR, Notario Público número 122 del ESTADO DE MÉXICO, documento que se pone a disposición del Cliente en el domicilio del Intermediario.</div>
+    <div class="doc-p"><strong>a.</strong> Es una persona moral constituida bajo las leyes de los Estados Unidos Mexicanos mediante escritura pública número 22,047 otorgada ante la fe del Licenciado ${notarioConstitutivo}, Notario Público número 122 del Estado de México el día 12 de diciembre de 2016, la cual se encuentra debidamente inscrita en el Registro Público de la Propiedad y del Comercio bajo el folio mercantil electrónico N-2016043173.</div>
+    <div class="doc-p"><strong>b.</strong> Su apoderado legal cuenta con las facultades suficientes para suscribir el presente Contrato tal y como lo acredita con la escritura pública número 22,047 de fecha 12 de diciembre de 2016, otorgada ante la fe del Licenciado ${notarioConstitutivo}, Notario Público número 122 del ESTADO DE MÉXICO, documento que se pone a disposición del Cliente en el domicilio del Intermediario.</div>
     <div class="doc-p"><strong>c.</strong> Su Registro Federal de Contribuyentes es IVP161221TB7.</div>
     <div class="doc-p"><strong>d.</strong> Tiene su domicilio en la calle de San Francisco número 25, despacho 201, Colonia del Valle Norte, Alcaldía Benito Juárez, C.P. 03103, Ciudad de México. Su correo electrónico es kwpremier@kwmexico.mx y su teléfono es el 55-8995-4967.</div>
     <div class="doc-p"><strong>e.</strong> Entre su objeto social se encuentra la prestación de servicios de intermediación para la compraventa de inmuebles, incluyendo aquellos destinados para casa habitación a favor de terceros.</div>
     <div class="doc-p"><strong>f.</strong> Tiene celebrado un contrato de franquicia con la empresa Master 5 México, S.A.P.I. de C.V., franquiciante maestro de la marca Keller Williams en la República Mexicana, que lo faculta para proporcionar servicios inmobiliarios bajo el nombre comercial &ldquo;KW Premier&rdquo;, utilizando las marcas Keller Williams registradas ante el Instituto Mexicano de la Propiedad Industrial. Dicho contrato se pone a disposición del Cliente para su verificación en el domicilio del Intermediario.</div>
-    <div class="doc-p"><strong>g.</strong> Su horario de atención es de lunes a viernes de 9:00 a 18:00 horas, y sábados de 10 a 13 horas (excepto días festivos), previa cita.</div>
+    <div class="doc-p"><strong>g.</strong> Su horario de atención es de lunes a viernes de 9:00 a 18:00 horas, y sábados de 10:00 a 13:00 horas (excepto días festivos), previa cita.</div>
     <div class="doc-p"><strong>h.</strong> Puso a disposición del Cliente la Carta de Derechos de los Consumidores y el Aviso de Privacidad Simplificado contenidos en el Anexo A del presente Contrato.</div>
 
     ${declaracionesClientes}
@@ -1426,7 +1447,7 @@ function updatePreview() {
     <div class="doc-p"><strong>b. PUBLICIDAD.</strong> Promover el Inmueble utilizando los medios de difusión que considere apropiados de acuerdo con su naturaleza, proporcionando toda la información sobre el mismo a los posibles compradores, debiendo mostrar el Inmueble cuantas veces sea necesario, notificando al Cliente.</div>
     <div class="doc-p"><strong>c. INTERMEDIACIÓN.</strong> Se realizarán labores de intermediación con el o los terceros interesados en adquirir el Inmueble a fin de lograr la venta del mismo de conformidad con los términos de este Contrato, buscando obtener el mejor precio y condiciones de venta.</div>
     <div class="doc-p"><strong>d. INFORMACIÓN.</strong> Se informará al Cliente sobre el desarrollo de las actividades realizadas concernientes a la prestación de los Servicios y las ofertas recibidas.</div>
-    <div class="doc-p"><strong>e. OFERTA.</strong> Entregar al Cliente, dentro de las 24 (veinticuatro) horas siguientes a su recepción, todas y cada una de las ofertas que reciba de posibles compradores del Inmueble a fin de que el Cliente estudie y determine la aceptación o negación de las mismas. El Cliente deberá notificar por escrito y dentro de los dos días siguientes a su recepción, la aceptación de una oferta, con el fin de que se proceda a la formalización de la compraventa del Inmueble. En caso de que el Cliente no notifique al Intermediario la aceptación dentro del plazo establecido, será considerado como no aceptación de la oferta y el Inmueble se continuará ofreciendo en venta.</div>
+    <div class="doc-p"><strong>e. OFERTA.</strong> Entregar al Cliente, dentro de las 24 (veinticuatro) horas siguientes a su recepción, todas y cada una de las ofertas que reciba de posibles compradores del Inmueble a fin de que el Cliente estudie y determine la aceptación o negación de las mismas. El Cliente deberá notificar por escrito y dentro de los dos días siguientes a su recepción la aceptación de una oferta, con el fin de que se proceda a la formalización de la compraventa del Inmueble. En caso de que el Cliente no notifique al Intermediario la aceptación dentro del plazo establecido, será considerado como no aceptación de la oferta y el Inmueble se continuará ofreciendo en venta.</div>
 
     <div class="doc-p"><span class="doc-clausula-titulo">SEGUNDA.&nbsp;Precio del Inmueble.</span> El Intermediario promoverá el Inmueble por el precio de ${campo(precio, 'Precio aproximado de venta')}. El Cliente estipulará la forma en que desea ofrecer el Inmueble y recibir los pagos por la venta.</div>
 
@@ -1436,7 +1457,7 @@ function updatePreview() {
     <div class="doc-p"><span class="doc-clausula-titulo">CUARTA.&nbsp;Exclusividad.</span> Durante la vigencia del presente Contrato, el Intermediario ${campo(exclusividad, 'SÍ / NO')} tendrá exclusividad en la intermediación de la operación de compraventa del Inmueble. En caso de ser exclusiva, si el Cliente lo vende por sí mismo o con la intermediación de terceros, se obliga a pagar al Intermediario la pena convencional establecida en el presente Contrato, aclarando que si lo vende a alguno de los clientes obtenidos por el Intermediario deberá pagar la contraprestación establecida en el presente Contrato.</div>
     <div class="doc-p">En el supuesto de que el Cliente no acepte la Exclusividad, cuando el Intermediario tenga prospectos interesados en ver el inmueble solicitará la cita al Cliente, informándole el nombre completo del prospecto que visitará el inmueble para que quede registrado como cliente interesado del Intermediario y el Cliente pagará al Intermediario la contraprestación a que se refiere la Cláusula Quinta del presente Contrato únicamente en el caso de que el inmueble se venda a uno de los prospectos registrados por el Intermediario al Cliente.</div>
 
-    <div class="doc-p"><span class="doc-clausula-titulo">QUINTA.&nbsp;Contraprestación, forma y lugar de pago.</span> El Cliente deberá pagar al Intermediario el ${campo(contrapresta, '% de contraprestación')} más I.V.A. sobre el precio en el que se realice la operación de compraventa del Inmueble, debiendo ser liquidado por el Cliente en un ${campo(pagoPrivado, '% a la firma del contrato privado')} el día de la firma del contrato privado de compraventa y el ${campo(pagoEscritura, '% a la firma de escrituras')} restante en la fecha de firma de la escritura pública correspondiente o a más tardar el día en que el Cliente y el comprador decidan que por el momento no escriturarán el Inmueble. Dicha contraprestación deberá ser pagada por el Cliente al Intermediario mediante transferencia bancaria a la cuenta del Intermediario número 6551035805-1, Clabe 014180655103580513, Banco Santander. El Intermediario se obliga a emitir por concepto de contraprestación económica del servicio prestado la factura para el Cliente, misma que contendrá los requisitos que establece la legislación fiscal.</div>
+    <div class="doc-p"><span class="doc-clausula-titulo">QUINTA.&nbsp;Contraprestación, forma y lugar de pago.</span> El Cliente deberá pagar al Intermediario el ${campo(contrapresta, '% de contraprestación')} más I.V.A. sobre el precio en el que se realice la operación de compraventa del Inmueble, debiendo ser liquidado por el Cliente en un ${campo(pagoPrivado, '% a la firma del contrato privado')} el día de la firma del contrato privado de compraventa y el ${campo(pagoEscritura, '% a la firma de escrituras')} restante en la fecha de firma de la escritura pública correspondiente o a más tardar el día en que el Cliente y el comprador decidan que por el momento no escriturarán el Inmueble. Dicha contraprestación deberá ser pagada por el Cliente al Intermediario mediante transferencia bancaria a la cuenta del Intermediario número 6551035805-1, CLABE 014180655103580513, Banco Santander. El Intermediario se obliga a emitir por concepto de contraprestación económica del servicio prestado la factura para el Cliente, misma que contendrá los requisitos que establece la legislación fiscal.</div>
     <div class="doc-p">La falta de pago de la contraprestación generará intereses moratorios a razón del 0.75% mensual o 9% anual por todo el tiempo que dure el incumplimiento.</div>
     <div class="doc-p">${gv('f-con-divisa') === 'DLS' ? 'El precio indicado está expresado en dólares estadounidenses.' : 'El precio indicado será en Moneda Nacional.'} En caso de expresarse la operación en moneda extranjera, se estará al tipo de cambio que rija en el lugar y fecha en que se realice el pago, de conformidad con la legislación aplicable.</div>
 
@@ -1462,7 +1483,7 @@ function updatePreview() {
     <ol class="doc-lista">
       <li>Dar todas las facilidades necesarias para que el Inmueble sea mostrado a los posibles compradores.</li>
       <li>No interferir durante las visitas que realicen el Intermediario y los posibles compradores al Inmueble.</li>
-      <li>Tomar las providencias necesarias para salvaguardar en su caso los bienes muebles que se encuentren en el Inmueble.</li>
+      <li>Tomar las providencias necesarias para salvaguardar, en su caso, los bienes muebles que se encuentren en el Inmueble.</li>
       <li>Mantener el Inmueble en condiciones de limpieza, higiene y seguridad y al corriente de contribuciones fiscales, pago de servicios y demás obligaciones que se generen en relación con el Inmueble.</li>
       <li>No intervenir en las negociaciones hasta el momento en que sea indispensable su participación para la celebración del contrato de compraventa respectivo.</li>
       <li>Pagar la contraprestación al Intermediario en términos de lo establecido en el presente Contrato.</li>
@@ -1486,7 +1507,7 @@ function updatePreview() {
 
     <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA SEGUNDA.&nbsp;Cancelación anticipada.</span> Ambas Partes podrán cancelar el presente Contrato de forma anticipada. En todo caso, quien solicite la cancelación anticipada deberá pagar la pena convencional señalada a su contraparte. Dicha cancelación deberá realizarse mediante aviso por escrito a los domicilios señalados en el apartado de declaraciones del presente Contrato, siempre y cuando no se hubiere firmado un contrato privado de promesa de compraventa o de compraventa entre el Cliente y el comprador y el Cliente ya hubiera recibido dinero del comprador, pues de existir tal situación el Cliente deberá pagar la contraprestación al Intermediario.</div>
 
-    <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA TERCERA.&nbsp;Revocación.</span> El Cliente tendrá derecho a revocar su consentimiento sin responsabilidad alguna dentro del plazo de 5 (cinco) días hábiles contados a partir de la firma del presente Contrato. Dicha revocación deberá realizarse mediante aviso por escrito en el domicilio del Intermediario, obligándose éste a devolver las cantidades recibidas del Cliente, si las hubiera, en un plazo máximo de 15 (quince) días hábiles, en el entendido de que en caso de no devolverlas en dicho plazo deberá cubrir intereses moratorios a razón del 0.75% mensual o 9% anual por todo el tiempo que dure su incumplimiento.</div>
+    <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA TERCERA.&nbsp;Revocación.</span> El Cliente tendrá derecho a revocar su consentimiento sin responsabilidad alguna dentro del plazo de 5 (cinco) días hábiles contados a partir de la firma del presente Contrato. Dicha revocación deberá realizarse mediante aviso por escrito en el domicilio del Intermediario, obligándose éste a devolver las cantidades recibidas del Cliente, si las hubiera, en un plazo máximo de 15 (quince) días hábiles, en el entendido de que, en caso de no devolverlas en dicho plazo, deberá cubrir intereses moratorios a razón del 0.75% mensual o 9% anual por todo el tiempo que dure su incumplimiento.</div>
 
     <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA CUARTA.&nbsp;Terminación por fallecimiento.</span> En caso de fallecimiento del Cliente, se presume que sus sucesores legítimos le suceden en todos los derechos y obligaciones derivados de la relación contractual suscrita entre las Partes, salvo que manifiesten al Intermediario por escrito su deseo de no continuar con lo establecido en el presente Contrato, debiendo el Intermediario restituirle(s) las cantidades que hubiere pagado el Cliente a cuenta de contraprestación con motivo del presente Contrato, si las hubiere, así como la documentación entregada, de conformidad con la legislación civil aplicable en la Ciudad de México, pero especialmente las disposiciones relativas a las sucesiones del Código Civil para el Distrito Federal (hoy Ciudad de México).</div>
 
@@ -1496,7 +1517,7 @@ function updatePreview() {
 
     <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA SÉPTIMA.&nbsp;Protección de Datos Personales.</span> Las Partes se obligan a cumplir con lo establecido por la normatividad en materia de protección de datos personales. La información que recabe el Intermediario del Cliente se encuentra regulada por la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</div>
 
-    <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA OCTAVA.&nbsp;Plazo para ejercer la Acción de Responsabilidad Civil.</span> En caso de que el incumplimiento de una de las Partes al presente Contrato le ocasione a su contraparte daños y perjuicios, la segunda podrá ejercer ante las autoridades jurisdiccionales indicadas en la cláusula siguiente, la acción de responsabilidad civil en el plazo de dos años (plazo en el cual prescribe la acción de responsabilidad civil), de conformidad con el artículo 1934 del Código Civil para el Distrito Federal (hoy Ciudad de México).</div>
+    <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA OCTAVA.&nbsp;Plazo para ejercer la Acción de Responsabilidad Civil.</span> En caso de que el incumplimiento de una de las Partes al presente Contrato le ocasione a su contraparte daños y perjuicios, la segunda podrá ejercer ante las autoridades jurisdiccionales indicadas en la cláusula siguiente la acción de responsabilidad civil en el plazo de dos años (plazo en el cual prescribe la acción de responsabilidad civil), de conformidad con el artículo 1934 del Código Civil para el Distrito Federal (hoy Ciudad de México).</div>
 
     <div class="doc-p"><span class="doc-clausula-titulo">DÉCIMA NOVENA.&nbsp;Competencia Administrativa y Jurisdicción.</span> Ante cualquier controversia que se suscite sobre la interpretación o cumplimiento del presente Contrato, el Cliente puede acudir a la Procuraduría Federal del Consumidor, la cual tiene funciones de autoridad administrativa encargada de promover y proteger los derechos e intereses de los consumidores y procurar la equidad y certeza jurídica en las relaciones de consumo, desde su ámbito competencial.</div>
     <div class="doc-p">Para todo lo concerniente a la interpretación, aplicación y cumplimiento del presente documento, así como todo lo estipulado en el mismo y para el caso de controversia derivada del mismo, las Partes se someten a la jurisdicción y competencia de la Procuraduría Federal del Consumidor o ante los tribunales competentes de la Ciudad de México, a elección del que pretenda ejercitar su derecho, renunciando a cualquier fuero que pudiere corresponderles por virtud de sus domicilios presentes o futuros.</div>
@@ -1537,8 +1558,8 @@ function updatePreview() {
     <div class="doc-p"><strong>F.</strong> Gestionar a través de mecanismos de Marketing, páginas web, revistas o cualquier otro mecanismo de Publicidad su inmueble para venta o renta según sea el caso.</div>
     <div class="doc-p" style="margin-top:24px;">Los datos personales que los responsables recaben no serán utilizados para ninguna actividad o finalidad distinta a la establecida en el aviso de privacidad. Usted podrá limitar el uso o divulgación de sus datos personales dirigiendo la solicitud correspondiente a nuestro Departamento de Datos Personales. Los requisitos para atender su solicitud serán los mismos que los señalados en el apartado &ldquo;Ejercicio de los Derechos ARCO&rdquo; del Aviso de Privacidad Integral. Para conocer más información sobre los términos, ejercicio de sus derechos ARCO, datos que recabamos, finalidades secundarias, terceros con quienes compartimos su información personal, forma en que podrá ejercer sus derechos ARCO y condiciones en que serán tratados sus datos personales al contratar un servicio puede consultar el Aviso de Privacidad Integral en la oficina del Proveedor.</div>
     <div class="doc-p" style="margin-top:28px;">Explicado el alcance del presente ANEXO, se firma el día ${campo(fechaFirma, 'Fecha de firma')} en ${campo(ciudadFirma, 'Ciudad donde se firma')}.</div>
-    <div class="profeco-bloque-firmas"><div class="doc-p" style="text-align:center;margin-top:10pt;"><strong>${varios ? 'ENTERADOS Y CONFORMES' : 'ENTERADO Y CONFORME'}</strong></div>
-    <div class="doc-firmas-wrap profeco-firmas-anexo" data-kw-firmas="anexo" data-profeco-firmas="a">${filasDeFirmas(celdasCliente.map(c => c.replace('POR EL CLIENTE', 'POR EL TITULAR')))}</div></div>
+    <div class="profeco-bloque-firmas"><div class="doc-p" style="text-align:center;margin-top:10pt;"><strong>${varios ? (todasMujeres?'ENTERADAS Y CONFORMES':'ENTERADOS Y CONFORMES') : (todasMujeres?'ENTERADA Y CONFORME':'ENTERADO Y CONFORME')}</strong></div>
+    <div class="doc-firmas-wrap profeco-firmas-anexo" data-kw-firmas="anexo" data-profeco-firmas="a">${filasDeFirmas(celdasCliente.map((c,i) => c.replace('POR EL CLIENTE', D.genero(clientes[i])==='femenino'?'POR LA TITULAR':'POR EL TITULAR')))}</div></div>
 
     <div class="doc-salto"></div>
     ${encabezado}
@@ -1548,17 +1569,18 @@ function updatePreview() {
     <div class="profeco-datos-encabezado">
       <div class="doc-p">${et('Oficina', 'KW Premier')} &nbsp; ${et('Asesor inmobiliario', agente)}</div>
       <div class="doc-p">${et('Zona', alcaldia)} &nbsp; ${et('Fecha', fechaFirma)}</div>
+      ${gv('f-origen-id')?'<div class="doc-p">'+et('Documento de origen',gv('f-origen-id'))+'</div>':''}
     </div>
 
     <div class="doc-bloque">
     <div class="doc-seccion" style="margin-top:24px;">Necesidades del Cliente</div>
     <table class="doc-tabla profeco-necesidades"><colgroup><col style="width:55%"><col style="width:45%"></colgroup>
       <tr><td><strong>${varios ? '¿Hace cuánto tiempo compraron la propiedad?' : '¿Hace cuánto tiempo compró la propiedad?'}</strong></td><td>${dato(gv('f-nec-tiempo-compra'))}</td></tr>
-      <tr><td><strong>${varios ? '¿En qué precio compraron?' : '¿En qué precio compró?'}</strong></td><td>${dato(gv('f-nec-precio-compra') ? dinero(gv('f-nec-precio-compra'), gv('f-nec-precio-compra-divisa')) : '')}</td></tr>
+      <tr><td><strong>${varios ? '¿Por qué precio compraron la propiedad?' : '¿Por qué precio compró la propiedad?'}</strong></td><td>${dato(gv('f-nec-precio-compra') ? dinero(gv('f-nec-precio-compra'), gv('f-nec-precio-compra-divisa')) : '')}</td></tr>
       <tr><td><strong>${varios ? '¿Han remodelado su propiedad?' : '¿Ha remodelado su propiedad?'}</strong></td><td>${dato(gv('f-nec-remodelo'))}</td></tr>
       <tr><td><strong>${varios ? '¿Cuánto invirtieron?' : '¿Cuánto invirtió?'}</strong></td><td>${dato(gv('f-nec-inversion') ? dinero(gv('f-nec-inversion'), gv('f-nec-inversion-divisa')) : '')}</td></tr>
       <tr><td><strong>${varios ? '¿Cuál es el motivo por el cual han decidido vender?' : '¿Cuál es el motivo por el cual ha decidido vender?'}</strong></td><td>${dato(gv('f-nec-motivo'))}</td></tr>
-      <tr><td><strong>${varios ? '¿Cuánto tiempo llevan vendiendo su propiedad?' : '¿Cuánto tiempo lleva vendiendo su propiedad?'}</strong></td><td>${dato(gv('f-nec-tiempo-venta'))}</td></tr>
+      <tr><td><strong>${varios ? '¿Cuánto tiempo llevan vendiendo su propiedad?' : '¿Cuánto tiempo lleva vendiendo su propiedad?'}</strong></td><td>${dato([gv('f-nec-tiempo-venta'),gv('f-nec-tiempo-venta-unidad')].filter(Boolean).join(' '))}</td></tr>
       <tr><td><strong>${varios ? '¿Qué precio desean obtener por su propiedad?' : '¿Qué precio desea obtener por su propiedad?'}</strong></td><td>${dato(gv('f-con-precio') ? dinero(gv('f-con-precio'), gv('f-con-divisa') || 'MXN') : '')}</td></tr>
       <tr><td><strong>${varios ? '¿Cuentan con planos arquitectónicos, estructurales o dictamen estructural?' : '¿Cuenta con planos arquitectónicos, estructurales o dictamen estructural?'}</strong></td><td>${dato(gv('f-nec-planos'))}</td></tr>
       <tr><td><strong>${varios ? '¿Cuentan con Programa de Protección Civil?' : '¿Cuenta con Programa de Protección Civil?'}</strong></td><td>${dato(gv('f-nec-proteccion'))}</td></tr>
@@ -1592,10 +1614,10 @@ function updatePreview() {
 
     <div class="doc-salto"></div>
     ${encabezado}
-    <div class="doc-p" data-profeco-seccion="c" style="text-align:right;">${campo(ciudadFirma, 'Ciudad donde se firma')} a ${campo(fechaFirma, 'Fecha de firma')}</div>
-    <div class="doc-p profeco-c-saludo">${varios ? 'Estimados' : 'Estimado'} ${campo(nombresTxt, 'NOMBRE DEL CONSUMIDOR')}:</div>
-    <div class="doc-p">Por medio de la presente y en agradecimiento por la confianza depositada, ${varios ? 'les informamos' : 'le informamos'} que el responsable directo de la comercialización inmobiliaria que ${varios ? 'ustedes han iniciado' : 'usted ha iniciado'} con Keller Williams Premier (INMUEBLES VALLE PREMIUM S.A.P.I. DE C.V.) es ${campo(agente, 'Nombre del agente')}, quien ha sido asignado para ${varios ? 'brindarles' : 'brindarle'} atención personalizada y acompañamiento integral durante todo el proceso sobre el inmueble ubicado en ${campo(dir, 'Dirección del inmueble')}.</div>
-    <div class="doc-p">${campo(agente, 'Nombre del agente')} será su contacto principal y estará encargado de coordinar las gestiones necesarias, resolver cualquier duda que pudiera surgir y asegurar que la comercialización y la operación se lleven a cabo de manera eficiente, transparente y conforme a los términos establecidos bajo el modelo de Keller Williams Premier. ${varios ? 'Pueden localizarlo' : 'Puede localizarlo'} en el WhatsApp ${campo(agenteWa, 'WhatsApp del agente')} y en el correo ${campo(agenteCorreo, 'Correo del agente')}.</div>
+    <div class="doc-p" data-profeco-seccion="c" style="text-align:right;">${campo(ciudadFirma, 'Ciudad donde se firma')}, a ${campo(fechaFirma, 'Fecha de firma')}</div>
+    <div class="doc-p profeco-c-saludo">${varios ? (todasMujeres?'Estimadas':'Estimados') : (todasMujeres?'Estimada':'Estimado')} ${campo(nombresTxt, 'NOMBRE DEL CONSUMIDOR')}:</div>
+    <div class="doc-p">Por medio de la presente y en agradecimiento por la confianza depositada, ${varios ? 'les informamos' : 'le informamos'} que ${agenteFemenino?'la responsable directa':'el responsable directo'} de la comercialización inmobiliaria que ${varios ? 'ustedes han iniciado' : 'usted ha iniciado'} con Keller Williams Premier (INMUEBLES VALLE PREMIUM S.A.P.I. DE C.V.) es ${campo(agente, 'Nombre del agente')}, quien ha sido asignad${agenteFemenino?'a':'o'} para ${varios ? 'brindarles' : 'brindarle'} atención personalizada y acompañamiento integral durante todo el proceso sobre el inmueble ubicado en ${campo(dir, 'Dirección del inmueble')}.</div>
+    <div class="doc-p">${campo(agente, 'Nombre del agente')} será su contacto principal y estará encargad${agenteFemenino?'a':'o'} de coordinar las gestiones necesarias, resolver cualquier duda que pudiera surgir y asegurar que la comercialización y la operación se lleven a cabo de manera eficiente, transparente y conforme a los términos establecidos bajo el modelo de Keller Williams Premier. ${varios ? 'Pueden localizarlo' : 'Puede localizarlo'} en el WhatsApp ${campo(agenteWa, 'WhatsApp del agente')} y en el correo ${campo(agenteCorreo, 'Correo del agente')}.</div>
     <div class="doc-p">Asimismo, ${campo(agente, 'Nombre del agente')} asume de manera comprometida la responsabilidad de acompañar, brindar apoyo y atender cualquier eventualidad, trámite o gestión que derive del proceso inmobiliario, asegurando en todo momento un servicio oportuno y profesional.</div>
     <div class="doc-p">Agradecemos profundamente la confianza depositada en nosotros y reiteramos nuestro compromiso de ${varios ? 'ofrecerles' : 'ofrecerle'} un servicio profesional, ético y con los más altos estándares de calidad. Para cualquier consulta adicional, ${varios ? 'pueden comunicarse' : 'puede comunicarse'} a través de los canales oficiales o directamente con un servidor, Gustavo Solares Campos, al teléfono 55 8995 4967 y/o en la dirección de calle San Francisco número 25, despacho 201, Colonia Del Valle Norte, Benito Juárez, en esta Ciudad de México.</div>
     <div class="doc-p profeco-c-despedida">Sin otro particular, ${varios ? 'les enviamos' : 'le enviamos'} un cordial saludo.</div>
@@ -1603,6 +1625,7 @@ function updatePreview() {
     ${n + 3 > 6 ? '<div class="doc-salto"></div>' : ''}<div class="doc-firmas-wrap ${n + 3 > 6 ? 'kw-hoja-firmas' : 'profeco-firmas-c'}" data-kw-firmas="anexo" data-profeco-firmas="c">${firmasHTML}</div>
   `;
 
+  D.porcentajes(raw);
   renderPaginated();
 }
 
@@ -1616,6 +1639,7 @@ function nombreArchivoDoc() {
 
 // ── Guardar / listar los documentos de este tipo en la cuenta del usuario ──
 const CAMPOS_GUARDABLES = [
+"f-origen-id","f-agente-genero","f-car-posicion","f-car-amenidades","f-nec-tiempo-venta-unidad","f-cond-escritura","f-cond-fecha","f-cond-notario","f-cond-numero","f-cond-entidad","f-cond-registro","f-cond-areas",
   'f-nec-precio-compra-divisa', 'f-nec-inversion-divisa', 'f-car-cuota-divisa',
   'f-car-bodega-aplica', 'f-car-cuota-aplica', 'f-suc-aplica',
   'f-num-clientes', 'f-con-ciudad', 'f-con-fecha',
@@ -1845,11 +1869,10 @@ const VALORES_INICIALES = {
   'f-con-divisa': 'MXN',
   'f-num-clientes': '1',
   'f-car-area-libre-unidad': '%',
-  'f-con-ciudad': 'CIUDAD DE MÉXICO',
   'f-con-contraprestacion': '6',
   'f-con-pago-privado': '0',
   'f-con-pago-escrituras': '100',
-  'f-con-exclusividad': 'SI'
+
 };
 
 function limpiarFormulario() {
@@ -1860,6 +1883,8 @@ function limpiarFormulario() {
     });
     const agente = document.getElementById('f-agente');
     if (agente && agenteDeLaSesion) agente.value = agenteDeLaSesion;
+    document.getElementById('f-agente-wa').value=contactoDeLaSesion.whatsapp||'';
+    document.getElementById('f-agente-correo').value=contactoDeLaSesion.email||'';
     refrescarSelects();
     renderClientesFields();
     window.kwProfecoForm.refrescar();
@@ -1899,7 +1924,7 @@ function abrirDocumentoGuardado(row, marcar) {
     enBloque(() => {
       CAMPOS_GUARDABLES.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = Object.prototype.hasOwnProperty.call(datos, id) ? (datos[id] || '') : '';
+        if (el) window.kwProfecoDatos.asignar(el,Object.prototype.hasOwnProperty.call(datos,id)?datos[id]:'');
       });
       refrescarSelects();
       renderClientesFields();
@@ -1907,7 +1932,7 @@ function abrirDocumentoGuardado(row, marcar) {
         SUFIJOS_CLIENTE.forEach(s => {
           const el = document.getElementById('f-cli' + i + '-' + s);
           if (el && cli && cli[s] != null) {
-            el.value = cli[s];
+            window.kwProfecoDatos.asignar(el,cli[s]);
             if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change', { bubbles: true }));
           }
         });
@@ -1965,6 +1990,14 @@ function cerrarModalNombre() {
   document.getElementById('modal-nombre').style.display = 'none';
 }
 
+async function validarDatosEconomicos(completo=false){
+  const D=window.kwProfecoDatos;
+  for(const id of ['f-nec-precio-compra','f-nec-inversion','f-car-cuota','f-hip-importe','f-hip-mensualidad','f-con-precio','f-con-contraprestacion','f-con-pago-privado','f-con-pago-escrituras','f-con-pena']){
+    const valor=gv(id);if(!valor||/^(?:NO|NO APLICA|NINGUNO)$/i.test(valor))continue;
+    if(!D.precision(valor)){const etiqueta=document.getElementById(id).closest('.acuerdo-field')?.querySelector('label')?.textContent||'Importe';await window.kwUI.alert(etiqueta+': captura un valor con un máximo de dos decimales. El dato no se ha modificado.');return false;}
+  }
+  const error=D.pagos(gv('f-con-pago-privado'),gv('f-con-pago-escrituras'),completo);if(error){await window.kwUI.alert(error);return false;}return true;
+}
 function datosActuales() {
   window.kwProfecoForm.refrescar();
   const datos = {};
@@ -1981,6 +2014,7 @@ async function confirmarGuardarNuevo() {
 }
 
 async function guardarComoNuevo(nombre) {
+  if(!await validarDatosEconomicos(false))return;
   const btn = document.getElementById('btn-guardar');
   const fabBtn = document.getElementById('fab-guardar');
   btn.disabled = true;
@@ -2016,6 +2050,7 @@ async function guardarComoNuevo(nombre) {
 }
 
 async function guardarDocumento() {
+  if(!await validarDatosEconomicos(false))return;
   if (!documentoActualId) {
     abrirModalNombre();
     return;
@@ -2054,6 +2089,7 @@ function cerrarModalFinalizar() {
 }
 
 async function finalizarDocumento() {
+  if(!await validarDatosEconomicos(true))return;
   if (modoEdicionRevision && !revisionMaterializadaId) { cerrarModalFinalizar(); setGuardarMsg("Guarda la revisión antes de finalizarla.", "error"); return; }
   if (!documentoActualId) return;
   try {
