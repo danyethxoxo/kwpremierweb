@@ -29,6 +29,16 @@ test('PROFECO preserves paragraphs, separates annexes and groups signatures for 
    },count);
 
    assert.ok(stats.every(p=>p.bottom<=990.5),'no text or signatures clipped');
+   const formato=await page.evaluate(()=>{
+    const hojas=[...document.querySelectorAll('#contrato-preview .kw-contrato-hoja')],titulo=document.querySelector('.kw-contrato-hoja .profeco-clausulas-titulo');
+    return {centrado:getComputedStyle(titulo).textAlign,interlineado:parseFloat(getComputedStyle(document.querySelector('.kw-contrato-hoja .doc-p')).lineHeight),negrita:document.querySelector('#contrato-raw strong').textContent,
+     servicios:hojas.findIndex(h=>h.textContent.includes('al corriente en el pago de contribuciones')),
+     caracteristicas:hojas.findIndex(h=>h.textContent.includes('Características del Inmueble')),
+     documentos:document.querySelectorAll('#contrato-preview .kw-contrato-hoja table.profeco-documentacion tr').length};
+   });
+   assert.equal(formato.centrado,'center');assert.ok(formato.interlineado<17);
+   assert.equal(formato.servicios,formato.caracteristicas,'las caracteristicas caben bajo la tabla de servicios');
+   assert.equal(formato.documentos,9,'documentacion con encabezado, siete filas dobles y otros');
    const firmaContrato=stats.flatMap(p=>p.signatures).find(s=>s.type==='contrato');assert.equal(firmaContrato.count,count+3);if(count+3>6)assert.ok(firmaContrato.only);
    for(const section of ['a1','a2','b1','b2'])assert.ok(stats.some(p=>p.sections.includes(section)),section+' remains present');
    for(const prefix of ['contrato','a','b','c']){

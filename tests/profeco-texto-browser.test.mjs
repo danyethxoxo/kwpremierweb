@@ -66,6 +66,9 @@ test('PROFECO: texto completo, concordancia y firmas de uno a nueve clientes; PD
    assert.match(result.all,/expedida por el Instituto Nacional Electoral/);
    assert.match(result.all,/4 \(CUATRO\), de fecha/);
    assert.match(result.all,/OCTAVA\. Derechos de las Partes\. El Cliente/);
+   assert.match(result.all,/27 de octubre de 2026/);
+   assert.doesNotMatch(result.all,/27 DE OCTUBRE DE 2026/);
+   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#contrato-raw .doc-p > strong')].some(el=>el.textContent.startsWith('III. Declaran las Partes que es su voluntad'))));
    assert.match(result.all,/ubicado en San Francisco/);assert.match(result.c,/WhatsApp 5513132323/);
    assert.match(result.all,/de la Ciudad de México/);assert.doesNotMatch(result.all,/de la ciudad de Ciudad/);
    for(const mal of [/Esn/,/Declaran el Clientes/,/la Intermediaria/,/en el entendido que/,/sus derechos acceso/,/obligaciones derivadas/,/contractual suscritas/,/serán consideradas/,/cada una y toda/,/de acuerdo que/,/y, conocer/,/titular, que sus datos personales,/,/condiciones de Aviso/,/\bSI\b/])assert.doesNotMatch(result.all,mal);
