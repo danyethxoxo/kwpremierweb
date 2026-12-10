@@ -775,6 +775,8 @@
     font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .documento-menu button:hover { background: rgba(206,1,31,.07); color: var(--red); }
+  .documento-menu .documento-menu-ver { display:block; padding:10px 14px; color:inherit; text-decoration:none; font:inherit; font-size:13px; }
+  .documento-menu .documento-menu-ver:hover { background:rgba(206,1,31,.07); color:var(--red); }
   @media (max-width: 700px) {
     .documento-fila .kw-fila-extra { display: none; }
   }
@@ -1699,6 +1701,8 @@
     carta_terminacion: 'Carta de Terminación Anticipada',
     aceptacion_oferta: 'Aceptación de Oferta de Arrendamiento',
     acuerdo_renta: 'Acuerdo de Renta',
+    contrato_profeco: 'Contrato PROFECO',
+    contrato_comercial: 'Contrato Comercial',
     aviso_privacidad: 'Aviso de Privacidad',
     cedula_registro: 'Cédula de Registro de Cliente',
     checklist: 'Check List Vendedor y Comprador',
@@ -1711,6 +1715,8 @@
     carta_terminacion: '../documentos/acuerdos/cartaterminacion.html',
     aceptacion_oferta: '../documentos/acuerdos/aceptacionoferta.html',
     acuerdo_renta: '../documentos/contratos/renta.html',
+    contrato_profeco: '../documentos/contratos/profeco.html',
+    contrato_comercial: '../documentos/contratos/comercial.html',
     aviso_privacidad: '../documentos/acuerdos/avisodeprivacidad.html',
     cedula_registro: '../documentos/acuerdos/cedularegistro.html',
     checklist: '../documentos/acuerdos/checklist.html',
@@ -2179,6 +2185,7 @@
               <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
             </button>
             <div class="documento-menu" hidden>
+              ${urlBase ? `<a href="${urlBase}?doc=${encodeURIComponent(d.id)}" target="_blank" rel="noopener" class="documento-menu-ver">Ver y descargar</a>` : ''}
               <button type="button" onclick="event.stopPropagation(); this.closest('.documento-menu').hidden=true; copiarDocumentoPanel('${d.id}', '${escapeHtml(nombreAsesor).replace(/'/g, "\\'")}', '${d.tipo_documento}')">Hacer una copia</button>
             </div>
           </div>`
