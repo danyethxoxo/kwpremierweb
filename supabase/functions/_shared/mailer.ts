@@ -61,6 +61,7 @@ export async function enviarCorreo(correo: {
   subject: string
   html: string
   text: string
+  idempotencyKey?: string
   attachments?: AdjuntoCorreo[]
 }) {
   if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY no configurada')
@@ -69,6 +70,7 @@ export async function enviarCorreo(correo: {
     headers: {
       Authorization: `Bearer ${RESEND_API_KEY}`,
       'Content-Type': 'application/json; charset=utf-8',
+      ...(correo.idempotencyKey ? { 'Idempotency-Key': correo.idempotencyKey } : {}),
     },
     body: JSON.stringify(prepararCorreoUtf8({
       from: EMAIL_FROM,
