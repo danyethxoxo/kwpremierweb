@@ -18,7 +18,9 @@
     if (!origen) return enlace;
     try {
       var url = new URL(enlace);
-      if (url.origin !== 'https://kw.com' || !/^\/es-419\/property\/[^/]+\/\d+$/.test(url.pathname)) return enlace;
+      var host = url.hostname.toLowerCase();
+      var dominioKw = host === 'kw.com' || host === 'www.kw.com' || /^[a-z0-9-]+\.kw\.com$/.test(host);
+      if (url.protocol !== 'https:' || url.port || !dominioKw || !/^\/es-419\/property\/[^/]+\/\d+$/.test(url.pathname)) return enlace;
       return origen + url.pathname + url.search + url.hash;
     } catch (error) { return enlace; }
   }
