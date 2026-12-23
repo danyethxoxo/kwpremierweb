@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/assets/css/propiedades-mapa.css?v=20261022qa">
 <script src="/assets/js/kw-ui.js?v=20261016auditoria2"></script>
 <script src="/assets/js/kw-ref-asesor.js?v=20260829"></script>
-<script src="/assets/js/kw-sitio-asesor.js?v=20260930"></script>
+<script src="/assets/js/kw-sitio-asesor.js?v=20261223"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -239,6 +239,15 @@
     gap: 18px; margin-bottom: 20px !important;
   }
   .propiedades-encabezado .page-title { margin: 0; text-align: left; }
+  .propiedades-titulo-con-alcance { display: flex; align-items: baseline; gap: 22px; min-width: 0; }
+  .propiedades-alcances { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .propiedades-alcance {
+    appearance: none; padding: 4px 0 6px; border: 0; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    line-height: 1.25; white-space: nowrap; cursor: pointer;
+  }
+  .propiedades-alcance[aria-pressed="true"] { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+  .propiedades-alcance:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
   #conteo { flex: 1; text-align: center; justify-content: center; margin: 0; line-height: 1.4; }
   .propiedades-encabezado { align-items: baseline !important; }
   #filtros .catalogo-select .kw-select-valor { visibility: hidden; }
@@ -259,6 +268,9 @@
   #filtros .kw-numero-controles button { width: 17px; height: 23px; min-width: 0; min-height: 0; font-size: 14px; border-radius: 4px; }
   @media (max-width: 640px) {
     .propiedades-encabezado { flex-wrap: wrap; gap: 8px; }
+    .propiedades-titulo-con-alcance { flex-wrap: wrap; gap: 6px 14px; }
+    .propiedades-alcances { gap: 12px; }
+    .propiedades-alcance { font-size: 12px; }
   }
   .propiedades-buscador {
     display: flex; align-items: center; gap: 8px;
@@ -630,7 +642,14 @@
 
   <main>
     <div class="kw-page-encabezado propiedades-encabezado">
-      <h1 class="page-title">Propiedades</h1>
+      <div class="propiedades-titulo-con-alcance">
+        <h1 class="page-title">Propiedades</h1>
+        <div class="propiedades-alcances" role="group" aria-label="Alcance de propiedades">
+          <button type="button" class="propiedades-alcance" data-alcance="mis" aria-pressed="false">Mis propiedades</button>
+          <button type="button" class="propiedades-alcance" data-alcance="todas" aria-pressed="true">Todas las propiedades</button>
+          <button type="button" class="propiedades-alcance" data-alcance="mc" aria-pressed="false">Mi MC</button>
+        </div>
+      </div>
       <div class="conteo" id="conteo" aria-live="polite"></div>
     </div>
 
@@ -1752,6 +1771,7 @@
   var solicitudPaginaServidor = 0;
   var temporizadorPaginaServidor = null;
   var filtrosAplicados = null;
+  var alcancePropiedades = 'todas';
   var catalogoServidorVersion = 0;
   var catalogosServidor = {};
   var versionesCatalogoRelacionado = {};
@@ -1824,6 +1844,7 @@
       texto: val('f-buscar').replace(/^(?:delegaci[oó]n|alcald[ií]a|municipio de)\s+/i, ''),
       operacion: filtroMultiple('f-operacion'),
       estatus: val('f-estatus'),
+      ambito: alcancePropiedades === 'todas' ? null : alcancePropiedades,
       tipo: filtroMultiple('f-tipo'),
       marketCenter: filtroMultiple('f-mc'),
       asesor: filtroMultiple('f-asesor'),
@@ -1845,6 +1866,27 @@
 
   function filtrosServidorActuales() {
     return filtrosAplicados || leerFiltrosServidor();
+  }
+
+  function actualizarSelectorAlcance() {
+    document.querySelectorAll('.propiedades-alcance[data-alcance]').forEach(function (boton) {
+      boton.setAttribute('aria-pressed', String(boton.dataset.alcance === alcancePropiedades));
+    });
+  }
+
+  function cambiarAlcancePropiedades(alcance) {
+    if (!['mis', 'todas', 'mc'].includes(alcance) || alcance === alcancePropiedades) return;
+    alcancePropiedades = alcance;
+    actualizarSelectorAlcance();
+    ++revisionFiltrosAplicados;
+    window.clearTimeout(temporizadorPaginaServidor);
+    if (controladorCargaServidor) controladorCargaServidor.abort();
+    ++solicitudPaginaServidor;
+    filtrosAplicados = Object.assign({}, filtrosServidorActuales(), {
+      ambito: alcance === 'todas' ? null : alcance
+    });
+    window.dispatchEvent(new CustomEvent('kw-propiedades-filtradas'));
+    programarCargaServidor();
   }
 
   var controladorCargaServidor = null;
@@ -2365,6 +2407,9 @@
       }
     });
   }
+  document.querySelectorAll('.propiedades-alcance[data-alcance]').forEach(function (boton) {
+    boton.addEventListener('click', function () { cambiarAlcancePropiedades(boton.dataset.alcance); });
+  });
   var campoSitio = document.getElementById('mi-sitio-web');
   campoSitio.addEventListener('change', guardarSitioAsesor);
   document.getElementById('mi-sitio-quitar').addEventListener('click', quitarSitioAsesor);
