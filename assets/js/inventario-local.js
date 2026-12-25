@@ -79,6 +79,37 @@
     }
     return filas;
   }
+  // Comparar el índice completo para detectar también bajas y conservar el orden.
+  async function actualizar(sb, anteriores, estado) {
+    if (!anteriores.length) return descargar(sb, estado);
+    var local = new Map(anteriores.map(function (p) { return [p.id,p]; }));
+    var indice = [], total;
+    do {
+      var desde = indice.length;
+      var pagina = await sb.from('propiedades_inventario').select('id,updated_at',desde ? {} : {count:'exact'})
+        .eq('fuente','kwmexico').order('id').range(desde,desde+999);
+      if (pagina.error) throw pagina.error;
+      if (!desde) total = pagina.count;
+      if (!Number.isInteger(total)) return descargar(sb,estado);
+      if (!pagina.data || pagina.data.length !== Math.min(1000,total-desde)) throw new Error('Índice incompleto');
+      indice.push.apply(indice,pagina.data);
+    } while (indice.length < total);
+    if (new Set(indice.map(function(p){return p.id;})).size !== total) throw new Error('Índice inconsistente');
+    var cambios = indice.filter(function(p) {
+      var previa = local.get(p.id);
+      return !previa || !p.updated_at || previa.updated_at !== p.updated_at;
+    });
+    if (cambios.length > total / 3) return descargar(sb,estado);
+    for (var i=0; i<cambios.length; i+=80) {
+      var ids = cambios.slice(i,i+80).map(function(p){return p.id;});
+      var lote = await sb.from('propiedades_inventario').select(CAMPOS).eq('fuente','kwmexico').in('id',ids);
+      if (lote.error) throw lote.error;
+      if (!lote.data || lote.data.length !== ids.length) throw new Error('Actualización incompleta');
+      lote.data.forEach(function(p){local.set(p.id,p);});
+    }
+    return indice.map(function(p){return local.get(p.id);});
+  }
+
   // Orquestación independiente del almacenamiento para poder probar todos los flujos.
   async function sincronizar(opciones) {
     var cache = await opciones.leer().catch(function () { return null; });
@@ -91,7 +122,7 @@
       var filas;
       // Si el inventario cambia durante la descarga, no etiquetar una copia mixta como actualizada.
       for (var intento = 0; intento < 2; intento++) {
-        filas = await opciones.descargar();
+        filas = await opciones.descargar(valida ? cache.filas : []);
         var final = await opciones.version();
         if (final === actual) break;
         actual = final; filas = null;
@@ -118,7 +149,7 @@
       entrada = { datos: null, estado: '', listeners: new Set(), promesa: null }; vuelos.set(usuario,entrada);
       entrada.promesa = sincronizar({
         leer: function () { return leer(usuario); }, guardar: function (c) { return guardar(usuario,c); },
-        version: function () { return version(sb); }, descargar: function () { return descargar(sb,emitirEstado); },
+        version: function () { return version(sb); }, descargar: function (previas) { return actualizar(sb,previas,emitirEstado); },
         datos: emitirDatos, estado: emitirEstado
       }).catch(function (error) { vuelos.delete(usuario); throw error; });
       function emitirDatos(filas) { entrada.datos = filas; entrada.listeners.forEach(function (cb) { if (cb.datos) cb.datos(filas); }); }
