@@ -31,13 +31,13 @@ test('KWEB usa el mismo logo en navegación, acceso y cargas; conserva marcas de
       <div class="kw-lateral-logo"><img src="/assets/img/logo-kw-premier.png" alt="KW Premier"></div>
       <main class="card"><img class="logo" src="/assets/img/logo-kw-premier.png" alt="KW Premier"></main>
       <div id="documento-legal"><img width="180" src="/assets/img/logo-kw-premier.png" alt="KW Premier"></div>
-      <div class="muestras"><div class="claro"><img src="/assets/img/kweb-logo-flecha.png"></div><div class="oscuro"><img src="/assets/img/kweb-logo-flecha.png"></div></div>
+      <div class="muestras"><div class="claro"><img src="/assets/img/kweb-logo-ui.png"></div><div class="oscuro"><img src="/assets/img/kweb-logo-ui.png"></div></div>
       </body></html>`});
     if(url.pathname.startsWith('/assets/'))return r.fulfill({contentType:url.pathname.endsWith('.js')?'application/javascript':'image/png',body:leer(url.pathname.slice(1))});
     return r.abort();
    });
    await page.goto('https://'+host+'/qa-logo.html');
-   const esperado=host==='kweb.com.mx'?'/assets/img/kweb-logo-flecha.png':'/assets/img/logo-kw-premier.png';
+   const esperado=host==='kweb.com.mx'?'/assets/img/kweb-logo-ui.png':'/assets/img/logo-kw-premier.png';
    await page.waitForFunction(src=>document.querySelector('#kw-cargando img')?.getAttribute('src')===src,esperado);
    assert.equal(await page.locator('header .logo img').getAttribute('src'),esperado);
    assert.equal(await page.locator('main.card>img').getAttribute('src'),esperado);
@@ -49,7 +49,7 @@ test('KWEB usa el mismo logo en navegación, acceso y cargas; conserva marcas de
    assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('kw-auth-ok')),true);
    if(host==='kweb.com.mx'){
     await page.evaluate(()=>{const c=document.createElement('div');c.id='kw-cargando';c.innerHTML='<img src="/assets/img/logo-kw-premier.png" alt="KW Premier">';document.body.append(c);});
-    await page.waitForFunction(()=>document.querySelector('#kw-cargando img').getAttribute('src')==='/assets/img/kweb-logo-flecha.png');
+    await page.waitForFunction(()=>document.querySelector('#kw-cargando img').getAttribute('src')==='/assets/img/kweb-logo-ui.png');
     await page.evaluate(()=>document.getElementById('kw-cargando').remove());
    }
    await page.screenshot({path:path.join(out,host+'-pagina-'+width+'.png')});

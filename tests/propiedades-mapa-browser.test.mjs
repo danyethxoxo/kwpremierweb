@@ -27,7 +27,11 @@ window.supabase={createClient(){return {
  };return (...args)=>{if(key==='select')campos=args[0];if(key==='in')ids=args[1];if(key==='single'||key==='maybeSingle')single=true;return query;};}});return query;},
  rpc(nombre,args){window.qaRpc.push({nombre,args});const ejecutar=async()=>{
    if(nombre==='propiedades_inventario_catalogo'&&args.p_campo==='colonia'&&window.qaCatalogoColonias)return {data:window.qaCatalogoColonias,error:null};
-   if(nombre==='propiedades_inventario_pagina')return {data:{data:qaProps,total:7431},error:null};
+   if(nombre==='propiedades_inventario_pagina'){
+     const rows=window.qaListado||qaProps, offset=(args.p_pagina-1)*20;
+     if(offset && window.qaEspera)await window.qaEspera;
+     return {data:{data:rows.slice(offset,offset+20),total:rows.length},error:null};
+   }
    if(nombre==='propiedades_inventario_mapa'){
      const puntos=Array.isArray(args.p_filtros.operacion)&&args.p_filtros.operacion.includes('renta')&&window.qaRenta?window.qaRenta:window.qaPuntos;
      if(window.qaDemoraMapa)await new Promise(r=>setTimeout(r,window.qaDemoraMapa));
@@ -707,4 +711,24 @@ test('Del Valle todas incluye Norte Centro y Sur en lista y mapa',async()=>{
    assert.deepEqual(errores,[]);
   } finally {await page.close();}
  }} finally {await browser.close();}
+});
+
+test('zona muestra el primer lote mientras llega el resto y conserva las 47 fichas',async()=>{
+ const browser=await chromium.launch(process.platform==='win32'?{channel:'chrome'}:{});
+ try{
+  const {page}=await pagina(browser,{width:390,height:844},[]);
+  await page.evaluate(()=>{
+   window.qaListado=Array.from({length:47},(_,i)=>({...qaProps[i%20],id:'qa-'+i}));
+   window.qaEspera=new Promise(resolve=>{window.qaContinuar=resolve});
+   filtrosAplicados={texto:'Del Valle'};
+   cargarPaginaServidor(1);
+  });
+  await page.waitForFunction(()=>qaRpc.some(r=>r.args?.p_pagina===2),null,{timeout:6000});
+  assert.equal(await page.locator('#lista .prop-card').count(),20);
+  assert.equal(await page.locator('#propiedades-cargando').count(),0);
+  await page.evaluate(()=>qaContinuar());
+  await page.waitForFunction(()=>document.querySelectorAll('#lista .prop-card').length===47,null,{timeout:6000});
+  assert.equal(await page.locator('#lista .paginacion').count(),0);
+  assert.equal(await page.evaluate(()=>new Set([...document.querySelectorAll('#lista [id]')].map(el=>el.id)).size===document.querySelectorAll('#lista [id]').length),true);
+ }finally{await browser.close()}
 });

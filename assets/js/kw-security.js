@@ -21,12 +21,15 @@
       titulo = titulo || 'KWEB';
       if (document.title !== titulo) document.title = titulo;
     }
-    function marcaKweb() {
-      document.querySelectorAll('#drawer .logo img, .kw-lateral-logo img, body > header .logo img, body > main.card > img.logo, #pantalla-carga > img, #kw-cargando > img').forEach(function (img) {
-        if (img.getAttribute('src') !== '/assets/img/kweb-logo-flecha.png') img.setAttribute('src', '/assets/img/kweb-logo-flecha.png');
+    function marcaKweb(root) {
+      var selector = '#drawer .logo img, .kw-lateral-logo img, body > header .logo img, body > main.card > img.logo, #pantalla-carga > img, #kw-cargando > img';
+      var images = root.matches && root.matches(selector) ? [root] : root.querySelectorAll(selector);
+      images.forEach(function (img) {
+        if (img.getAttribute('src') !== '/assets/img/kweb-logo-ui.png') img.setAttribute('src', '/assets/img/kweb-logo-ui.png');
         img.alt = 'KWEB';
         if (img.parentElement.hasAttribute('aria-label')) img.parentElement.setAttribute('aria-label', 'KWEB');
       });
+      if (root !== document) return;
       var iconos = document.querySelectorAll('link[rel~="icon"]');
       if (!iconos.length) {
         var icono = document.createElement('link'); icono.rel = 'icon'; document.head.appendChild(icono);
@@ -38,8 +41,14 @@
     }
     function iniciarMarca() {
       tituloKweb();
-      marcaKweb();
-      new MutationObserver(marcaKweb).observe(document.body, { childList: true, subtree: true });
+      marcaKweb(document);
+      new MutationObserver(function (changes) {
+        changes.forEach(function (change) {
+          change.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1 && (node.tagName === 'IMG' || node.childElementCount)) marcaKweb(node);
+          });
+        });
+      }).observe(document.body, { childList: true, subtree: true });
       new MutationObserver(tituloKweb).observe(document.head, { childList: true, subtree: true, characterData: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarMarca, { once: true });
@@ -72,7 +81,7 @@
     }
   }
   // Canonical URLs and links on the two production sites.
-  if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(location.hostname)) {
+  if (typeof document !== 'undefined' && HOSTS_PREMIER.concat(HOSTS_KWEB).includes(location.hostname)) {
     function cleanUrl(value) {
       var url = new URL(value, location.href);
       if (HOSTS_PREMIER.concat(HOSTS_KWEB).includes(url.hostname)) {

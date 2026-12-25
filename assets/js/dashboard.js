@@ -60,6 +60,7 @@
    var r=await global.kwSupabase.functions.invoke('dashboard-tracker',{body:{}}),body=r.data;
    if(r.error){if(r.error.context&&r.error.context.json)try{body=await r.error.context.json();}catch(_){}throw Error(body&&body.error||'No pudimos actualizar los datos.');}
    if(!body||!body.ok)throw Error(body&&body.error||'No pudimos leer los indicadores.');
+   if(!Array.isArray(body.centros)||!body.lore||!Array.isArray(body.lore.diarios))throw Error('No pudimos leer los indicadores.');
    datos=body;pintar();
   }catch(e){el('dashboard-error').textContent=(e.message||'No pudimos actualizar los datos.')+(datos?' Conservamos la última lectura.':'');el('dashboard-error').hidden=false;}
   finally{ocupado=false;el('dashboard-carga').hidden=true;el('btn-nuevo').disabled=false;el('btn-nuevo').classList.remove('dash-refreshing');el('dashboard-contenido').setAttribute('aria-busy','false');}

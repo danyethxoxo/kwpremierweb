@@ -17,7 +17,7 @@
   temaNavegacion.rel = 'stylesheet';
   temaNavegacion.href = '/assets/css/kw-navegacion-oscura.css?v=20261124home1';
   document.head.append(temaNavegacion);
-  const LOGO = '/assets/img/kweb-logo-flecha.png?v=20261124home1';
+  const LOGO = '/assets/img/kweb-logo-ui.png';
 
   const ICONS = {
     // Cinco entradas del menú traían la misma hoja genérica. En el panel

@@ -152,5 +152,5 @@ test('back navigation rechecks the session; connection errors offer retry withou
   await window.kwRevisarSesion();
   assert.equal(signouts.length, 1);
   assert.equal(signouts[0].scope, 'local');
-  assert.match(redirects[0], /login.html\?redirect=/);
+  assert.equal(redirects[0], '/login?redirect=%2Fhub%2Ffirmas.html');
 });

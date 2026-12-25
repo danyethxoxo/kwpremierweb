@@ -62,7 +62,9 @@ try {
       if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/@supabase/')) return route.fulfill({ contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: sdk });
       // No business writes, email or external integrations can leave the test.
       if (url.hostname !== 'kw.local') return route.abort();
-      const file = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+      const pathname = decodeURIComponent(url.pathname);
+      const asset = pathname.endsWith('/') ? pathname + 'index.html' : extname(pathname) ? pathname : pathname + '.html';
+      const file = resolve(root, '.' + asset);
       if (!relative(root, file).startsWith('..') && existsSync(file) && statSync(file).isFile()) {
         let body = readFileSync(file);
         if (extname(file) === '.html') body = body.toString('utf8').replace(/\s+(?:integrity|crossorigin)="[^"]*"/g, '');

@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="preconnect" href="https://iloetojomzqtadkithtv.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script src="/assets/js/kw-security.js?v=scroll-perf-4"></script>
+<link rel="preload" as="style" href="/assets/css/kw-ui.css?v=20261030kwred">
+  <script src="/assets/js/kw-security.js?v=ui-perf-5"></script>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.0/dist/umd/supabase.js" integrity="sha384-xPW3QHswsICVC2mW6BFNwMbhpLkbZ133fKOhxNx3QGGgAOJfL3O9t8r2aWn1aez6" crossorigin="anonymous">
 <link rel="preload" as="script" href="/assets/js/kw-session.js?v=20261120estable">
 <link rel="preload" as="script" href="/assets/js/auth-guard.js?v=login-clean-3">
@@ -625,7 +626,7 @@
 <script src="/assets/js/kw-busqueda-tolerante.js?v=20261111presupuesto"></script>
 <script src="/assets/js/kw-buscador-inteligente.js?v=20261111presupuesto"></script>
 <script src="/assets/js/kw-catalogos-rapidos.js?v=2"></script>
-<script src="/assets/js/kw-resultados-zona.js?v=1"></script>
+<script src="/assets/js/kw-resultados-zona.js?v=2"></script>
 <script src="/assets/js/kw-busqueda-portal.js?v=20261110portal"></script>
 </head>
 <body>
@@ -1239,8 +1240,8 @@
     if (boton) boton.focus();
   });
 
-  function actualizarControlesTitulo() {
-    var controles = Array.from(document.querySelectorAll('.prop-titulo-toggle')).map(function (boton) {
+  function actualizarControlesTitulo(nuevos) {
+    var controles = Array.from(nuevos || document.querySelectorAll('.prop-titulo-toggle')).map(function (boton) {
       var titulo = document.getElementById(boton.getAttribute('aria-controls'));
       var puedeExpandirse = titulo && titulo.scrollHeight > titulo.clientHeight + 1;
       return { boton: boton, oculto: !puedeExpandirse };
@@ -2195,13 +2196,26 @@
         return;
       }
       totalResultados = total;
-      if (mostrarTodasZona && filas.length < total) {
-        filas = await window.kwResultadosZona.cargarTodas(filas, total, PROPIEDADES_POR_PAGINA,
-          function (pagina) { return consultaPaginaServidor(pagina, filtrosConsulta); },
-          function () { return solicitud === solicitudPaginaServidor; });
-        if (solicitud !== solicitudPaginaServidor) return;
-      }
       renderizarPaginaServidor(filas, total, mostrarTodasZona);
+      if (mostrarTodasZona && filas.length < total) {
+        var parcial = true;
+        await window.kwResultadosZona.cargarTodas(filas, total, PROPIEDADES_POR_PAGINA,
+          function (pagina) { return consultaPaginaServidor(pagina, filtrosConsulta); },
+          function () { return solicitud === solicitudPaginaServidor; },
+          function (lote, inicio) {
+            var plantilla = document.createElement('template');
+            plantilla.innerHTML = lote.map(function (p, i) { return tarjeta(p, inicio + i); }).join('');
+            var botones = plantilla.content.querySelectorAll('.prop-titulo-toggle');
+            var fotos = plantilla.content.querySelectorAll('.prop-imagen[data-src]');
+            lista.appendChild(plantilla.content);
+            actualizarControlesTitulo(botones);
+            fotos.forEach(function (foto) {
+              if (observadorFotosPropiedades) observadorFotosPropiedades.observe(foto);
+              else { foto.src = foto.dataset.src; delete foto.dataset.src; }
+            });
+            actualizarConteoServidor(total, 1, inicio + lote.length);
+          });
+      }
     } catch (error) {
       if (solicitud !== solicitudPaginaServidor) return;
       ocultarCargadorPropiedades();
@@ -2209,11 +2223,11 @@
       lista.removeAttribute('aria-busy');
       console.error('No se pudo cargar la página de propiedades:', error.code || error.status || error.message);
       if (conteo) conteo.textContent = 'La carga no se completó';
-      var conservar = tieneTarjetasAnteriores;
-      if (conservar) paginaActual = paginaAnterior;
+      var conservar = parcial || tieneTarjetasAnteriores;
+      if (conservar) paginaActual = parcial ? 1 : paginaAnterior;
       else lista.replaceChildren();
       var aviso = document.createElement('div'); aviso.className = 'estado-msg'; aviso.setAttribute('role','alert');
-      var texto = document.createElement('p'); texto.textContent = conservar ? 'No pudimos actualizar la página. Puedes seguir consultando las propiedades anteriores.' : 'No pudimos cargar las propiedades. Vuelve a intentarlo.';
+      var texto = document.createElement('p'); texto.textContent = parcial ? 'No se pudieron cargar todas las propiedades.' : conservar ? 'No pudimos actualizar la página. Puedes seguir consultando las propiedades anteriores.' : 'No pudimos cargar las propiedades. Vuelve a intentarlo.';
       var boton = document.createElement('button'); boton.type = 'button'; boton.className = 'kw-btn'; boton.textContent = 'Reintentar carga';
       boton.addEventListener('click',function () { aviso.remove(); cargarPaginaServidor(paginaSolicitada); });
       aviso.append(texto,boton); lista.prepend(aviso);
@@ -2256,6 +2270,7 @@
     filtrosAplicados = recibidos;
     marcarFiltrosEscondidos();
     window.dispatchEvent(new CustomEvent('kw-propiedades-filtradas'));
+    ocultarCargadorPropiedades(origenCarga);
     await cargarPaginaServidor(1);
     } finally {ocultarCargadorPropiedades(origenCarga);}
   };
