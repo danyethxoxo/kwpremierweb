@@ -68,7 +68,7 @@
  function iniciar(){
   el('btn-nuevo').addEventListener('click',cargar);el('operacion-lore').addEventListener('change',function(){if(datos)pintarLore();});el('metrica-comparativa').addEventListener('change',function(){if(datos)pintarComparativa();});el('metrica-actividad').addEventListener('change',function(){if(datos)pintarActividad();});
   if(document.documentElement.classList.contains('kw-auth-ok'))cargar();else global.addEventListener('kw-auth-ready',cargar,{once:true});
-  global.setInterval(function(){if(!document.hidden)cargar();},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-ultimoIntento>=60000)cargar();});
+  global.setInterval(function(){if(!document.hidden)cargar();},600000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-ultimoIntento>=600000)cargar();});
  }
  global.kwDashboard={actualizar:cargar};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
