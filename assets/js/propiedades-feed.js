@@ -36,7 +36,7 @@
   el('feed-anterior').addEventListener('click',function(){if(pagina>1){pagina--;cargar(false);}});el('feed-siguiente').addEventListener('click',function(){if(pagina*24<total){pagina++;cargar(false);}});
   document.querySelectorAll('[data-feed-vista]').forEach(function(b){b.addEventListener('click',function(){vista(b.dataset.feedVista);});});
   el('feed-filas').addEventListener('click',function(e){var b=e.target.closest('[data-feed-id]');if(b)detalle(b.dataset.feedId);});
-  cargar(false);setInterval(function(){if(!document.hidden)cargar(true);},30000);
+  cargar(false);setInterval(function(){if(!document.hidden)cargar(true);},300000);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
 })();
