@@ -117,7 +117,7 @@ test('carga de propiedades reintenta fallos transitorios y traduce el total del 
 test('formulario sin números envía filtros nulos al servidor',()=>{
  const html=readFileSync(new URL('../propiedades.html',import.meta.url),'utf8');
  const source=html.slice(html.indexOf('  var seleccionesMultiples ='),html.indexOf('  function filtrosServidorActuales()'));
- const scope=vm.createContext({window:{},val:()=>'',num:()=>0,ubicacionColonia:()=>null});vm.runInContext(source,scope);
+ const scope=vm.createContext({window:{},alcancePropiedades:'todas',val:()=>'',num:()=>0,ubicacionColonia:()=>null});vm.runInContext(source,scope);
  const filtros=scope.leerFiltrosServidor();
  for(const campo of ['minimo','maximo','recamaras','recamarasMax','banos','estacionamientos','m2Min','m2Max']) assert.equal(filtros[campo],null);
  scope.seleccionesMultiples['f-asesor']=[{valor:'Asesor A'},{valor:'Asesor B'}];

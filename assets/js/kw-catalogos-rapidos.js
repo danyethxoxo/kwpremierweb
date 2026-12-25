@@ -21,7 +21,7 @@
      if(base.p_estado&&normalizar(base.p_estado)!==normalizar(p.p_estado||''))continue;
      if(base.p_municipio&&normalizar(base.p_municipio)!==normalizar(p.p_municipio||''))continue;
      var data=entry.data.filter(function(row){return (!p.p_estado||normalizar(row.estado||'')===normalizar(p.p_estado))&&(!p.p_municipio||normalizar(row.municipio||'')===normalizar(p.p_municipio));});
-     return {data:data,error:null};
+     if(data.length)return {data:data,error:null};
     }
    }
    if(pendientes.has(key))return pendientes.get(key);

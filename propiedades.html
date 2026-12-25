@@ -625,7 +625,7 @@
 <script src="/assets/js/kw-busqueda-ia.js?v=20261110ia1"></script>
 <script src="/assets/js/kw-busqueda-tolerante.js?v=20261111presupuesto"></script>
 <script src="/assets/js/kw-buscador-inteligente.js?v=20261111presupuesto"></script>
-<script src="/assets/js/kw-catalogos-rapidos.js?v=2"></script>
+<script src="/assets/js/kw-catalogos-rapidos.js?v=3"></script>
 <script src="/assets/js/kw-resultados-zona.js?v=2"></script>
 <script src="/assets/js/kw-busqueda-portal.js?v=20261110portal"></script>
 </head>
@@ -1786,6 +1786,10 @@
     var select = document.getElementById(id);
     if (valor && !Array.from(select.options).some(function (o) { return o.value === valor; })) {
       select.add(new Option(valor, valor));
+    }
+    if (valor && seleccionesMultiples[id]?.length) {
+      seleccionesMultiples[id] = [];
+      pintarEtiquetasFiltro(id);
     }
     select.value = valor || '';
     actualizandoRelaciones = true;
