@@ -1340,9 +1340,10 @@
     var pie = '<span class="prop-market-center">' + escapeHtml(nombreMarketCenter(p.market_center)) + '</span>' +
       '<span class="prop-asesor">' + asesor + '</span>';
 
-    var enlacePropiedad = p.enlace_kw || (p.fuente === 'kwmexico' && p.fuente_id
-      ? 'https://www.kwmexico.mx/propiedades/' + encodeURIComponent(p.fuente_id)
-      : '/propiedad.html?id=' + encodeURIComponent(p.id));
+    var fichaLocal = '/propiedad.html?id=' + encodeURIComponent(p.id);
+    // Este destino devuelve la portada de KW. Admitir una nueva URL al corregirse el inventario.
+    var enlaceKw = /\/1672787055276544\/?(?:[?#]|$)/.test(p.enlace_kw || '') ? '' : p.enlace_kw;
+    var enlacePropiedad = enlaceKw || fichaLocal;
     var tituloPropiedad = p.titulo || 'Ver propiedad';
     var tituloId = 'prop-titulo-' + i;
     var accionesId = 'prop-acciones-' + i;
@@ -1354,7 +1355,7 @@
       mapaFicha[String(p.id)] = p;
     }
     return '<article class="prop-card" data-propiedad-id="' + escapeHtml(p.id) + '">' +
-      '<a class="prop-enlace" data-enlace-kw="' + escapeHtml(p.enlace_kw || '') + '" href="' + escapeHtml(enlacePropiedad) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(tituloPropiedad) + '"></a>' +
+      '<a class="prop-enlace" data-enlace-kw="' + escapeHtml(enlaceKw || '') + '" href="' + escapeHtml(enlacePropiedad) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(tituloPropiedad) + '"></a>' +
       '<div class="prop-foto' + (tieneFoto ? ' cargando' : '') + '">' + foto +
         '<button type="button" class="prop-foto-mapa" aria-label="Ubicar en el mapa: ' + escapeHtml(tituloPropiedad) + '" title="Ver ubicación en el mapa" onclick="kwPropiedadesMapa.ubicar(this.closest(\'.prop-card\').dataset.propiedadId)"><span class="prop-foto-mapa-ayuda" aria-hidden="true">Ver en el mapa</span></button>' +
         '<span class="prop-badge">' + etiquetaOperacion(p) + '</span>' +
@@ -1364,6 +1365,7 @@
           '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>' +
         '</button>' +
         '<div class="prop-acciones-menu" id="' + accionesId + '" role="menu" hidden>' +
+          (p.fuente === 'kwmexico' && enlaceKw ? '<a class="prop-accion" style="box-sizing:border-box;text-decoration:none" role="menuitem" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(fichaLocal) + '">Ver en KW Premier</a>' : '') +
           '<button type="button" class="prop-accion" role="menuitem" onclick="copiarLinkPropiedad(event, this)">Copiar link</button>' +
           '<button type="button" class="prop-accion" role="menuitem" onclick="compartirPropiedad(event, this)">Compartir propiedad</button>' +
           '<button type="button" class="prop-accion prop-accion-ficha" role="menuitem" onclick="abrirFichaPropiedad(event, this)">Descargar ficha técnica</button>' +
