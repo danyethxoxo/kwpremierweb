@@ -383,22 +383,34 @@
   /* La foto tiene su propia acción sobre el enlace de la tarjeta. */
   .prop-enlace { display: block; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
   .prop-enlace:focus-visible { outline: 2px solid var(--red); outline-offset: -3px; }
-  .prop-foto-mapa { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-  .prop-foto-mapa:focus-visible { outline: 2px solid var(--red); outline-offset: -3px; }
-  .prop-foto-mapa-ayuda {
-    position: absolute; inset: 50% 0 0; display: flex; align-items: flex-end; justify-content: center;
-    box-sizing: border-box; padding: 16px 12px; pointer-events: none;
-    background: linear-gradient(to bottom, transparent, rgba(0,0,0,.68));
-    color: #fff; font: 600 14px/1.4 Poppins, Arial, sans-serif;
-    opacity: 0; transition: opacity .18s ease;
+  .prop-foto-mapa {
+    position:absolute; inset:auto 10px 10px auto; z-index:4; cursor:pointer;
+    padding:7px 11px; border:1px solid #ffffff50; border-radius:18px;
+    background:rgba(24,27,32,.88); color:white; font:600 12px/1.4 Poppins,sans-serif;
   }
-  .prop-foto-mapa:focus-visible .prop-foto-mapa-ayuda { opacity: 1; }
-  @media (hover: hover) and (pointer: fine) {
-    .prop-foto-mapa:hover .prop-foto-mapa-ayuda { opacity: 1; }
+  .prop-foto-mapa:hover { background:#14161a; }
+  .prop-foto-mapa:focus-visible { outline:2px solid white; outline-offset:2px; }
+
+  html.kw-riel .kw-lateral #filtros { color-scheme:dark; }
+  html.kw-riel .kw-lateral #filtros :is(.kw-select,.sitio-web-campo,.propiedades-buscador):focus-within,
+  html.kw-riel .kw-lateral #filtros :is(.kw-select-btn,input):focus-visible { outline:none !important; }
+  html.kw-riel .kw-lateral #filtros :is(.kw-select:focus-within .kw-select-btn,.kw-select.abierto .kw-select-btn,input[type=number]:focus,.sitio-web-campo:focus-within,.propiedades-buscador:focus-within) {
+    border-color:#a1b3c9 !important; box-shadow:inset 0 0 0 1px #a1b3c9 !important;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .prop-foto-mapa-ayuda { transition: none; }
+  html.kw-riel .kw-lateral #filtros .kw-select-menu {
+    --text:#edf1f6; --muted:#c4ccd6; --border:#505661; color-scheme:dark;
+    background:#292d33 !important; color:var(--text); border-color:var(--border);
+    scrollbar-color:#636c78 #292d33;
   }
+  html.kw-riel .kw-lateral #filtros .kw-select-opcion,
+  html.kw-riel .kw-lateral #filtros .kw-numero-controles,
+  html.kw-riel .kw-lateral #filtros .kw-numero-controles button {
+    background:transparent !important; color:#e1e7ef !important; border-color:#505661 !important; box-shadow:none !important;
+  }
+  html.kw-riel .kw-lateral #filtros .kw-select-opcion:is(:hover,:focus-visible,.elegida),
+  html.kw-riel .kw-lateral #filtros .kw-numero-controles button:hover { background:#414a56 !important; color:white !important; }
+  html.kw-riel .kw-lateral #filtros .kw-select-menu::-webkit-scrollbar-track { background:#292d33; }
+  html.kw-riel .kw-lateral #filtros .kw-select-menu::-webkit-scrollbar-thumb { background:#636c78; border:0; }
 
   .conteo {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
