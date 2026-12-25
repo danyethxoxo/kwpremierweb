@@ -1913,8 +1913,17 @@
   }
 
   var controladorCargaServidor = null;
+  // Sólo en memoria y por sesión. No conservar resultados al cambiar de cuenta.
+  var paginasRecientes = new Map();
+  if (sb && sb.auth) sb.auth.onAuthStateChange(function (evento) {
+    if (evento === 'SIGNED_OUT' || evento === 'SIGNED_IN') paginasRecientes.clear();
+  });
   async function consultaPaginaServidor(pagina, filtros) {
     var revision = solicitudPaginaServidor;
+    var activo = (await sb.auth.getSession()).data?.session?.user?.id;
+    var clave = activo && JSON.stringify([activo,sitioAsesor,pagina,filtros]);
+    var previa = paginasRecientes.get(clave);
+    if (previa && previa.vence > Date.now()) return JSON.parse(previa.json);
     for (var intento = 0; intento < 3; intento++) {
       if (revision !== solicitudPaginaServidor) throw new Error('Solicitud sustituida');
       var controlador = new AbortController(); controladorCargaServidor = controlador;
@@ -1925,9 +1934,15 @@
           var error = new Error(respuesta.error.message || 'No se pudo cargar el inventario');
           error.code = respuesta.error.code; error.status = respuesta.status; throw error;
         }
-        return {data:respuesta.data.data || [],count:respuesta.data.total};
+        var resultado = {data:respuesta.data.data || [],count:respuesta.data.total};
+        if (clave && resultado.data.length) {
+          paginasRecientes.delete(clave);
+          if (paginasRecientes.size >= 12) paginasRecientes.delete(paginasRecientes.keys().next().value);
+          paginasRecientes.set(clave,{vence:Date.now()+300000,json:JSON.stringify(resultado)});
+        }
+        return resultado;
       } catch (error) {
-        if (revision !== solicitudPaginaServidor || intento === 2 || error.status === 401 || error.status === 403 || error.code === '42501' || error.code === '22P02') throw error;
+        if (revision !== solicitudPaginaServidor || intento === 2 || [401,402,403,429].includes(error.status) || error.code === '42501' || error.code === '22P02') throw error;
         await new Promise(function (resolve) { setTimeout(resolve,400*(intento+1)); });
       } finally { clearTimeout(timer); }
     }
