@@ -47,6 +47,19 @@ window.supabase={createClient(){return {
 async function pagina(browser,viewport,puntos,entornoReal=false,inicio=null){
  const page=await browser.newPage({viewport,hasTouch:viewport.width<640});
  const errores=[];page.on('pageerror',error=>errores.push(error.message));
+ if(inicio?.comprobarMontaje)await page.addInitScript(()=>{
+  window.qaPosiciones=[];
+  function medir(){
+   const titulo=document.querySelector('.propiedades-encabezado h1');
+   if(titulo&&getComputedStyle(titulo).visibility==='visible'&&titulo.offsetWidth){
+    const rect=titulo.getBoundingClientRect();
+    const panel=document.querySelector('.kw-lateral');
+    qaPosiciones.push([Math.round(rect.x),Math.round(rect.y),panel&&getComputedStyle(panel).backgroundColor]);
+   }
+   if(qaPosiciones.length<12)requestAnimationFrame(medir);
+  }
+  requestAnimationFrame(medir);
+ });
  const pedidos=[];
  const png=await sharp({create:{width:256,height:256,channels:3,background:'#e8e7df'}}).png().toBuffer();
  await page.addInitScript(p=>{window.qaPuntos=p;},puntos);
@@ -61,6 +74,7 @@ async function pagina(browser,viewport,puntos,entornoReal=false,inicio=null){
   if(url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('/@supabase/'))return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/javascript',body:sdk});
   if(['tile.openstreetmap.org','fotos.local'].includes(url.hostname))return route.fulfill({contentType:'image/png',body:png});
   if(url.hostname!=='kw.local')return route.abort();
+  if(inicio?.comprobarMontaje&&url.pathname.endsWith('/kw-lateral.js'))await new Promise(resolve=>setTimeout(resolve,220));
   const file=path.join(root,decodeURIComponent(url.pathname));
   if(!file.startsWith(root)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404,body:''});
   const contentType=file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream';
@@ -730,5 +744,16 @@ test('zona muestra el primer lote mientras llega el resto y conserva las 47 fich
   await page.waitForFunction(()=>document.querySelectorAll('#lista .prop-card').length===47,null,{timeout:6000});
   assert.equal(await page.locator('#lista .paginacion').count(),0);
   assert.equal(await page.evaluate(()=>new Set([...document.querySelectorAll('#lista [id]')].map(el=>el.id)).size===document.querySelectorAll('#lista [id]').length),true);
+ }finally{await browser.close()}
+});
+
+test('Propiedades conserva el titulo y el panel desde el primer cuadro con la barra lenta',async()=>{
+ const browser=await chromium.launch(process.platform==='win32'?{channel:'chrome'}:{});
+ try{
+  const {page}=await pagina(browser,{width:1440,height:900},[],false,{comprobarMontaje:true,code:1});
+  await page.waitForFunction(()=>qaPosiciones.length===12,null,{timeout:5000});
+  const posiciones=await page.evaluate(()=>qaPosiciones);
+  assert.deepEqual(posiciones[0],[310,22,'rgb(32, 34, 38)']);
+  for(const posicion of posiciones)assert.deepEqual(posicion,posiciones[0]);
  }finally{await browser.close()}
 });

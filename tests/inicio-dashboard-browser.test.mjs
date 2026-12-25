@@ -138,8 +138,8 @@ test('Inicio muestra las diez propiedades nuevas y unicamente los dictamenes y c
   assert.ok((await page.locator('.dash-property').first().textContent()).includes('Asesor de prueba'));
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.qaCopied=text;}}}));
   assert.equal(await page.locator('.dash-buyer').first().getAttribute('href'),'/hub/cliente-formulario.html?id=c-0');
-  assert.equal(await page.locator('.dash-create').getAttribute('href'),'/hub/cliente-formulario.html');
-  assert.equal(await page.locator('.dash-widget-head h2 a').first().getAttribute('href'),'/propiedades.html');
+  assert.equal(await page.locator('.dash-create').getAttribute('href'),'/hub/cliente-formulario');
+  assert.equal(await page.locator('.dash-widget-head h2 a').first().getAttribute('href'),'/propiedades');
   assert.equal(await page.locator('a[href="hub/accesosdirectos.html"]').count(),0);
   assert.equal(await page.locator('#card-liderazgo').isVisible(),false);
   const calls=await page.evaluate(()=>qaCalls.filter(c=>['dictamenes','perfiles_comprador'].includes(c.table)));
@@ -147,7 +147,7 @@ test('Inicio muestra las diez propiedades nuevas y unicamente los dictamenes y c
   const props=await page.evaluate(()=>qaCalls.find(c=>c.table==='propiedades_inventario'));assert.equal(props.orden[0][0],'created_at');assert.equal(props.limite,10);
   assert.ok(!(await page.locator('main').textContent()).includes('Cliente ajeno'));
   assert.equal(await page.locator('.dash-signature').count(),5);
-  assert.equal(await page.locator('.dash-firmas .dash-view-all').getAttribute('href'),'/hub/firmas.html');
+  assert.equal(await page.locator('.dash-firmas .dash-view-all').getAttribute('href'),'/hub/firmas');
   assert.equal(await page.locator('.dash-signature-name').first().textContent(),'Contrato 1');
   assert.equal(await page.locator('.dash-signature .dash-pill').count(),0);
   assert.equal(await page.locator('.dash-signature-progress').count(),3);

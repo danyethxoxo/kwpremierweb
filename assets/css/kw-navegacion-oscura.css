@@ -46,3 +46,109 @@ html.kw-riel body > #drawer:not(.drawer-der) .drawer-footer { background: transp
 @media (prefers-reduced-motion: reduce) {
   #drawer .drawer-link, #drawer .drawer-usuario { transition: none !important; }
 }
+
+/* KWEB: los paneles de herramientas comparten la paleta del menu. */
+html.kw-riel body .kw-lateral {
+  --text: #f7f7f8;
+  --muted: #c1c6ce;
+  --border: #484d55;
+  --campo-lateral: #2c3036;
+  --catalogo-color: var(--muted);
+  background: #202226 !important;
+  color: var(--text);
+  border-color: #33373e !important;
+  scrollbar-color: #5f6570 #202226;
+}
+html.kw-riel .kw-lateral :is(.kw-lateral-cabecera,.propiedades-sidebar,.filtros-sidebar,.kw-filtros-caja,.kw-resumen,.filtro-seccion-final) {
+  background: #202226 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html.kw-riel .kw-lateral :is(.kw-lateral-menu,.kw-lateral-cerrar,.kw-conteo-num,.kw-conteo-txt,.kw-select-valor,.kw-select-flecha,.kw-lateral-vacio) { color: var(--text) !important; }
+html.kw-riel .kw-lateral :is(.filtro > label,.kw-campo-filtro > label,.sitio-web-sufijo,.kw-lateral-buscador svg) { color: var(--muted) !important; }
+html.kw-riel .kw-lateral :is(.kw-lateral-buscador,.propiedades-buscador,.tabla-buscar,.buscador,.kw-conteo,.operatividad-conteo,.kw-lateral-nav button,.kw-lateral-enlace,button.filtro,.kw-select-btn,.sitio-web-campo,.kw-fecha,input:not([type=checkbox],[type=radio],[type=range]),select,.btn-limpiar) {
+  background: var(--campo-lateral) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+  color-scheme: dark;
+}
+html.kw-riel .kw-lateral :is(.catalogo-select,.tabla-buscar,.propiedades-buscador,.kw-lateral-buscador,.sitio-web-campo) input { background: transparent !important; }
+html.kw-riel .kw-lateral input::placeholder { color: #bfc4cd !important; opacity: 1; }
+html.kw-riel .kw-lateral :is(.kw-lateral-menu,.kw-lateral-nav button,.kw-lateral-enlace,button.filtro,.kw-select-btn,.btn-limpiar,.kw-conteo):hover { background:#393f48 !important; border-color:#676f7b !important; }
+html.kw-riel .kw-lateral :is(.kw-lateral-nav button,.kw-lateral-enlace,button.filtro):is(.activo,[aria-pressed=true]) { background:#50252f !important; border-color:#b54b60 !important; color:#fff !important; }
+html.kw-riel .kw-lateral :is(.kw-select,.kw-lateral-buscador,.propiedades-buscador,.tabla-buscar,.sitio-web-campo):focus-within,
+html.kw-riel .kw-lateral :is(input,button,select,a):focus-visible { outline:2px solid #ff7386 !important; outline-offset:1px; }
+html.kw-riel .kw-lateral :is(.kw-select,.kw-lateral-buscador,.propiedades-buscador,.tabla-buscar,.sitio-web-campo) input:focus-visible { outline:none !important; }
+html.kw-riel .kw-lateral .kw-select-menu { --text:#22252a; --muted:#606570; --border:#d6d9df; background:white; color:var(--text); color-scheme:light; }
+html.kw-riel .kw-lateral .kw-lateral-contenido { scrollbar-color:#606671 #202226; }
+html.kw-riel .kw-lateral .filtro-etiqueta { color:#fff; background:#444c5a; }
+html.kw-riel .kw-lateral :is(.catalogo-limpiar,.sitio-web-quitar) { color:#ff8b9a !important; }
+html.kw-riel .kw-lateral :is(.catalogo-limpiar,.sitio-web-quitar):hover { background:#50252f !important; }
+
+/* El titulo y las acciones parten de la misma linea en cada modulo. */
+@media (min-width:1024px) {
+  html.kw-riel body .kw-page-encabezado,
+  html.kw-auth-ok body .vista-lista-header {
+    min-height:40px; padding-block:0 !important; align-items:center !important;
+  }
+  html.kw-riel body main .kw-page-encabezado:not(.panel-encabezado),
+  html.kw-auth-ok body .vista-lista-header { margin-bottom:12px !important; }
+  html.kw-riel body .kw-page-encabezado :is(.kw-page-titulo,.page-title),
+  html.kw-auth-ok .vista-lista-header .vista-lista-title {
+    font-size:26px !important; font-weight:700 !important; line-height:1.2 !important;
+    letter-spacing:-.03em !important; margin:0 !important; align-self:center !important;
+  }
+  html.kw-riel body > main:has(> .propiedades-encabezado) { padding-inline:18px !important; }
+  html.kw-riel body .calendar-top .kw-page-titulo { align-self:flex-start !important; margin-top:4px !important; }
+  html.kw-riel body .propiedades-titulo-con-alcance { align-self:center; }
+  html.kw-riel body.portal-page main .dash-header { padding-top:0; align-items:flex-start; }
+  html.kw-riel body.portal-page main .dash-header .kw-page-encabezado { min-height:40px !important; margin:0 !important; }
+  html.kw-riel .dash-header .dash-tools { min-height:40px; }
+}
+
+/* Sin cascadas de entrada ni esperas al pasar el puntero. */
+html.kw-riel :is(main,.page,.split,.calendar-col,.cards-grid,.grid,#agenda-container) > :not(.kw-loader),
+html.kw-riel :is(.kw-aparece,.kw-aparece-fila) { animation:none !important; }
+html.kw-riel :is(a,button,.kw-select-btn,.kw-select-opcion,.prop-card,.kw-tab,.kw-conteo,.drawer-link) {
+  transition-duration:90ms !important; transition-delay:0s !important;
+}
+html.kw-riel body :is(#drawer,.kw-lateral) {
+  transition-property:opacity,transform,width,visibility !important;
+  transition-duration:145ms !important; transition-delay:0s !important;
+}
+html.kw-riel body.menu-global-cerrando #drawer { pointer-events:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  html.kw-riel body :is(#drawer,.kw-lateral,a,button,.kw-select-btn,.kw-select-opcion,.prop-card,.kw-tab,.kw-conteo,.drawer-link) { transition:none !important; }
+}
+html.kw-riel .kw-lateral .filtros:has(> button.filtro) {
+  background:transparent !important; box-shadow:none; padding:0; gap:7px;
+}
+html.kw-riel .kw-lateral .filtros > button.filtro {
+  text-align:left; padding:8px 11px; border:1px solid var(--border); border-radius:10px;
+}
+html.kw-riel .kw-lateral .kw-lateral-logo img[src*="logo-kw-premier"] {
+  background:white; padding:4px 8px; border-radius:6px; box-sizing:content-box;
+}
+html.kw-riel .kw-lateral .kw-lateral-logo img[src*="kweb-logo"],
+html.kw-riel #drawer .drawer-header img[src*="kweb-logo"] {
+  filter:drop-shadow(0 0 1px #ffffff75);
+}
+html.kw-riel body:has(.kw-lateral) #drawer .drawer-hamburguesa { color:#fff; }
+html.kw-riel body:has(.kw-lateral) #drawer .drawer-hamburguesa:hover { background:#393f48; }
+html.kw-riel .kw-lateral :is(.stat,#f-limpiar,.btn-modal-cancelar) {
+  background:var(--campo-lateral) !important; color:var(--text) !important;
+  border-color:var(--border) !important;
+}
+html.kw-riel .kw-lateral :is(button.stat,#f-limpiar,.btn-modal-cancelar):hover { background:#393f48 !important; }
+html.kw-riel .kw-lateral .abc-tab.stat.activo { color:white !important; background:#50252f !important; }
+@media (min-width:1024px) {
+  html.kw-riel body > main:is(.page,.kw-universal-principal) { padding-inline:18px !important; }
+  html.kw-riel body > main.page > h1.page-title { margin-top:4px; line-height:1.2; font-size:26px; }
+  html.kw-auth-ok body.en-lista-documentos #vista-lista { padding:18px 18px 20px; }
+}
+/* Los documentos sin drawer usan el dialogo de navegacion movil. */
+html.kw-auth-ok .kw-movil-navegacion { background:#202226; color:#f7f7f8; border-color:#484d55; }
+html.kw-auth-ok .kw-movil-nav-cabecera button { color:inherit; }
+html.kw-auth-ok .kw-movil-navegacion nav a:hover { background:#393f48; color:white; }
+html.kw-auth-ok .kw-movil-navegacion :focus-visible { outline-color:#ff7386; }

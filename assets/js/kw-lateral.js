@@ -144,7 +144,7 @@
       document.body.classList.add('menu-global-cerrando');
       cierrePendiente = window.setTimeout(function () {
         document.body.classList.remove('menu-global-cerrando');
-      }, 360);
+      }, 150);
     };
 
     new MutationObserver(sincronizar).observe(drawer, {

@@ -50,17 +50,15 @@
       var estilo = document.createElement('style');
       estilo.id = 'kw-cargando-estilo';
       estilo.textContent = [
+        'html.kw-montando body{visibility:hidden!important}',
         '#kw-cargando{position:fixed;inset:0;z-index:9999;visibility:visible;',
         'display:flex;align-items:center;justify-content:center;',
-        'background:rgba(239,239,239,0.72);',
-        'backdrop-filter:blur(14px) saturate(1.1);',
-        '-webkit-backdrop-filter:blur(14px) saturate(1.1);',
-        'transition:opacity 0.45s ease}',
+        'background:#f6f7f9;transition:opacity 90ms ease}',
         '#kw-cargando.kw-saliendo{opacity:0;pointer-events:none}',
         '#kw-cargando img{width:150px;max-width:52vw;height:auto;display:block;',
         'animation:kw-latido 1.9s ease-in-out infinite}',
         '#kw-cargando.kw-saliendo img{animation:none;',
-        'transition:opacity 0.4s ease,transform 0.4s ease;opacity:0;transform:scale(1.05)}',
+        'opacity:0}',
         '@keyframes kw-latido{0%,100%{opacity:0.5;transform:scale(0.97)}',
         '50%{opacity:1;transform:scale(1)}}',
         '@media (prefers-reduced-motion:reduce){#kw-cargando img{animation:none;opacity:1}}',
@@ -98,9 +96,18 @@
     capaCargando = null;
     if (!capa) return;
     capa.classList.add('kw-saliendo');
-    setTimeout(function () { if (capa.parentNode) capa.parentNode.removeChild(capa); }, 500);
+    setTimeout(function () { if (capa.parentNode) capa.parentNode.removeChild(capa); }, 100);
   }
 
+  if (document.readyState === 'loading') {
+    document.documentElement.classList.add('kw-montando');
+    document.addEventListener('DOMContentLoaded', function () {
+      requestAnimationFrame(function () {
+        document.documentElement.classList.remove('kw-montando');
+        if (document.documentElement.classList.contains('kw-auth-ok')) quitarCargando();
+      });
+    }, { once: true });
+  }
   montarCargando();
   // Por si esta pantalla es lo único que llega a cargar: quien la use
   // desde fuera puede quitarla a mano.
@@ -215,7 +222,7 @@
   function continuarConSesion() {
     quitarAvisoConexion();
     document.documentElement.classList.add('kw-auth-ok');
-    quitarCargando();
+    if (!document.documentElement.classList.contains('kw-montando')) quitarCargando();
     if (sesionPreparada) return;
     sesionPreparada = true;
     marcarActividad();

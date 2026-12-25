@@ -13,10 +13,12 @@
   const script = document.currentScript;
   const modo = (script && script.getAttribute('data-menu')) || 'hub';
   const BASE = '';
-  const temaNavegacion = document.createElement('link');
-  temaNavegacion.rel = 'stylesheet';
-  temaNavegacion.href = '/assets/css/kw-navegacion-oscura.css?v=20261124home1';
-  document.head.append(temaNavegacion);
+  if (!document.querySelector('link[href*="kw-navegacion-oscura.css"]')) {
+    const temaNavegacion = document.createElement('link');
+    temaNavegacion.rel = 'stylesheet';
+    temaNavegacion.href = '/assets/css/kw-navegacion-oscura.css?v=layout-6';
+    document.head.append(temaNavegacion);
+  }
   const LOGO = '/assets/img/kweb-logo-ui.png';
 
   const ICONS = {
