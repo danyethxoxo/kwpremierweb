@@ -644,6 +644,26 @@
 <script src="/assets/js/kw-resultados-zona.js?v=2"></script>
 <script src="/assets/js/kw-busqueda-portal.js?v=20261110portal"></script>
 <link rel="stylesheet" href="/assets/css/kw-navegacion-oscura.css?v=layout-6" media="screen">
+<style media="screen">
+  .propiedades-encabezado .propiedades-titulo-con-alcance { flex-wrap:wrap; align-items:center; gap:12px 20px; }
+  .propiedades-encabezado .propiedades-alcances { display:grid; grid-template-columns:1fr 1.25fr .65fr; padding:4px; background:#edf0f4; border-radius:12px; gap:3px; max-width:100%; }
+  .propiedades-alcances .propiedades-alcance { padding:8px 10px; min-height:38px; border:0; border-radius:9px; color:#48515e; white-space:normal; font-weight:500; }
+  .propiedades-alcances .propiedades-alcance[aria-pressed=true] { background:white; color:#ae0020; box-shadow:0 1px 4px #26324724; font-weight:600; }
+  #lista > .prop-card { border:1px solid #dde2e8; border-radius:16px; box-shadow:0 2px 6px #18203306; }
+  #lista > .prop-card:is(:hover,:focus-within) { border-color:#abb5c1; box-shadow:0 5px 16px #18203312; }
+  #lista .prop-precio { font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  #lista .estado-msg strong { display:block; color:#222831; font-size:18px; margin-bottom:6px; }
+  #lista .reiniciar-busqueda { display:block; margin:18px auto; padding:12px 20px; background:#bb0021; color:white; border:0; border-radius:10px; font:600 14px Poppins,sans-serif; cursor:pointer; }
+  @media(max-width:640px){
+    .propiedades-encabezado .propiedades-titulo-con-alcance,.propiedades-encabezado .propiedades-alcances { width:100%; box-sizing:border-box; }
+    .propiedades-alcances .propiedades-alcance { min-height:44px; padding:4px; }
+    #lista.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:16px; }
+    #lista .prop-body { padding:14px; }
+    #lista .prop-precio { font-size:18px; }
+    #lista .prop-titulo { font-size:15px; }
+    #lista .prop-foto-mapa { min-height:40px; }
+  }
+</style>
 </head>
 <body>
 
@@ -1487,7 +1507,7 @@
       '<span>' + conteo + '' + '</span>';
 
     if (!vis.length) {
-      cont.innerHTML = '<div class="estado-msg">No encontramos propiedades con esos filtros.</div>';
+      cont.innerHTML = '<div class="estado-msg" role="status"><strong>Sin resultados</strong>Prueba otra zona o amplía el rango de precio.<button type="button" class="reiniciar-busqueda" onclick="limpiarFiltros()">Limpiar filtros</button></div>';
       return;
     }
     cont.innerHTML = pagina.map(tarjeta).join('') +
@@ -2193,7 +2213,7 @@
     if (window.kwPropiedadesMapa) window.kwPropiedadesMapa.mostrarPagina(filas);
     window.dispatchEvent(new CustomEvent('kw-propiedades-filtradas', { detail: { filtros: filtrosServidorActuales() } }));
     if (!filas.length) {
-      lista.innerHTML = '<div class="estado-msg">No encontramos propiedades con esos filtros.</div>';
+      lista.innerHTML = '<div class="estado-msg" role="status"><strong>Sin resultados</strong>Prueba otra zona o amplía el rango de precio.<button type="button" class="reiniciar-busqueda" onclick="limpiarFiltros()">Limpiar filtros</button></div>';
       return;
     }
     lista.innerHTML = filas.map(tarjeta).join('') + (sinPaginacion ? '' : renderPaginacionServidor(totalPaginas));
