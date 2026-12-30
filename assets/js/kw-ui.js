@@ -967,6 +967,17 @@
   }
 
   function iniciar(raiz) {
+    var principal = document.querySelector('main');
+    if (principal && !document.querySelector('.kw-saltar-contenido')) {
+      if (!principal.id) principal.id = 'kw-principal';
+      if (!principal.hasAttribute('tabindex')) principal.tabIndex = -1;
+      var salto = document.createElement('a');
+      salto.className = 'kw-saltar-contenido';
+      salto.href = '#' + principal.id;
+      salto.textContent = 'Saltar al contenido';
+      salto.onclick = function(e) { e.preventDefault(); principal.focus(); };
+      document.body.prepend(salto);
+    }
     asociarEtiquetas(raiz);
     plegables(raiz);
     armarSelects(raiz);
