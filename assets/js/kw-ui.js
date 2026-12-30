@@ -738,7 +738,10 @@
   // usa cada página a mano para sus confirmaciones, pero por JS, para no
   // repetir el HTML del modal en cada pantalla nueva.
 
+  var numeroAviso = 0;
   function avisoBase(mensaje, opciones) {
+    var origen = document.activeElement;
+    var idAviso = 'kw-aviso-' + (++numeroAviso);
     opciones = opciones || {};
     return new Promise(function (resolver) {
       var overlay = document.createElement('div');
@@ -749,6 +752,8 @@
       caja.className = 'modal-box';
       caja.setAttribute('role', 'alertdialog');
       caja.setAttribute('aria-modal', 'true');
+      caja.setAttribute('aria-label', opciones.titulo || (opciones.esConfirmacion ? 'Confirmación' : 'Aviso'));
+      caja.setAttribute('aria-describedby', idAviso);
 
       if (opciones.titulo) {
         var h3 = document.createElement('h3');
@@ -758,6 +763,7 @@
 
       var p = document.createElement('p');
       p.className = 'kw-aviso-msg';
+      p.id = idAviso;
       p.textContent = mensaje;
       caja.appendChild(p);
 
@@ -770,11 +776,20 @@
         resuelto = true;
         document.removeEventListener('keydown', porTecla);
         cerrarModal(overlay, function () { overlay.remove(); });
+        if (origen && origen.isConnected && origen.focus) origen.focus({preventScroll:true});
         resolver(valor);
       }
 
       function porTecla(e) {
-        if (e.key === 'Escape') cerrar(opciones.esConfirmacion ? false : undefined);
+        if (!caja.contains(document.activeElement)) return;
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          (btnCancelar && document.activeElement === btnConfirmar ? btnCancelar : btnConfirmar).focus();
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cerrar(opciones.esConfirmacion ? false : undefined);
+        }
       }
 
       if (opciones.esConfirmacion) {
@@ -802,7 +817,7 @@
 
       document.body.appendChild(overlay);
       document.addEventListener('keydown', porTecla);
-      btnConfirmar.focus();
+      (btnCancelar || btnConfirmar).focus();
     });
   }
 
