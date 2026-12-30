@@ -968,6 +968,37 @@
     body section[id] { scroll-margin-top:132px; }
   }
 </style>
+<style>
+  #nav-portada { margin:0 0 0 auto; width:min(88vw,360px); max-width:100%; height:100dvh; max-height:100dvh; box-sizing:border-box; padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom)); background:#202329; color:white; border:none; overscroll-behavior:contain; }
+  #nav-portada::backdrop { background:#10141c80; }
+  html:has(#nav-portada[open]) { overflow:hidden; }
+  #nav-portada .nav-cabeza { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; font-size:19px; }
+  #nav-portada button,#menu-portada:not([hidden]) { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; background:none; color:inherit; font-size:28px; cursor:pointer; }
+  #nav-portada .tapa-nav { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+  #nav-portada .tapa-nav a { color:white; font:500 16px/1.5 Poppins,sans-serif; padding:16px 0; border-bottom:1px solid #ffffff26; border-radius:0; }
+  #nav-portada .tapa-nav a[href^=https] { order:5; font-size:13px; color:#c7cbd1; }
+  #nav-portada a:focus-visible,#nav-portada button:focus-visible { outline:2px solid #fff; }
+  .tres-col .contactar-oficina { display:none; }
+  body:has(#seccion-oficina:not([style*="display"])) .tres-col .contactar-oficina { display:inline-flex; align-items:center; min-height:44px; }
+  @media(max-width:760px){
+    body .tapa { gap:8px; padding:10px 14px; background:#fff; color:#202329; }
+    .tapa .tapa-der { display:flex; align-items:center; gap:6px; }
+    #menu-portada { order:2; }
+    .tapa .tapa-logo img { max-width:100%; object-fit:contain; }
+    .tapa #btn-portal { font-size:12px; padding:10px 12px; white-space:nowrap; }
+    body .portada { min-height:clamp(460px,78svh,690px); padding:72px clamp(18px,5vw,32px) 28px; justify-content:flex-end; background-image:linear-gradient(180deg,#16161a08 0%,#15141b55 30%,#101117e8 100%),url('/assets/img/equipo-kw-premier-sm.jpg'); }
+    .portada .portada-titulo { font-size:clamp(34px,9.4vw,56px); line-height:1.07; letter-spacing:-.035em; }
+    .portada .portada-antes { font-size:12px; letter-spacing:.05em; }
+    .portada .btn-portada { font-size:15px; min-height:50px; }
+    body main .bloque { padding:46px 0; }
+    body main .bloque-titulo,body .banda h2,body main .editorial-grande,body main .editorial-titulo { font-size:clamp(31px,8.6vw,48px); line-height:1.12; letter-spacing:-.03em; text-wrap:balance; margin-bottom:24px; }
+    body .tres { grid-template-columns:minmax(0,1fr); }
+    body .tres-col { padding:24px 20px; }
+    body main .tres-col p,body .editorial p { font-size:16px; line-height:1.65; }
+    .oficina-dato,.oficina-dato-valor { min-width:0; overflow-wrap:anywhere; }
+    body section[id] { scroll-margin-top:76px; }
+  }
+</style>
 </head>
 <body>
 
@@ -999,12 +1030,33 @@
     </div>
 
     <div class="tapa-der">
+      <button hidden id="menu-portada" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="nav-portada" type="button"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <button type="button" class="btn-tapa" id="btn-portal" onclick="irAlPortal(this)">
         <span id="btn-portal-texto">Entrar a KWEB</span>
       </button>
     </div>
   </header>
 
+  <dialog id="nav-portada" aria-label="Menú de KW Premier">
+    <div class="nav-cabeza"><strong>KW Premier</strong><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
+  </dialog>
+  <script>
+    (function(){
+      const trigger=document.getElementById('menu-portada'), modal=document.getElementById('nav-portada');
+      if(!modal.showModal)return;
+      const links=document.querySelector('.tapa-nav'), origen=links.parentElement;
+      const media=matchMedia('(max-width: 760px)');
+      function adaptar(){
+        if(modal.open)modal.close();
+        trigger.hidden=!media.matches;
+        (media.matches?modal:origen).appendChild(links);
+      }
+      trigger.onclick=()=>modal.showModal();
+      modal.onclick=e=>{if(e.target===modal || e.target.closest('button,a'))modal.close();};
+      media.addEventListener('change',adaptar);
+      adaptar();
+    })();
+  </script>
   <!-- ── Portada ── -->
   <section class="portada">
     <p class="portada-antes">Market Center de Keller Williams en la Ciudad de México</p>
@@ -1025,11 +1077,11 @@
       <div class="tres">
         <article class="tres-col">
           <h3>Compra o renta</h3>
-          <p>Explora el inventario de KW Premier y encuentra la propiedad que buscas, con un asesor que te acompaña de la primera visita a la firma.</p>
+          <p>Explora el inventario de KW Premier y encuentra la propiedad que buscas, con un asesor que te acompaña de la primera visita a la firma.</p><a class="mas contactar-oficina" href="#seccion-oficina">Hablar con un asesor</a>
         </article>
         <article class="tres-col">
           <h3>Vende tu propiedad</h3>
-          <p>Un asesor certificado se encarga de la valuación, la promoción y el papeleo, y responde por su trabajo en cada paso.</p>
+          <p>Un asesor certificado se encarga de la valuación, la promoción y el papeleo, y responde por su trabajo en cada paso.</p><a class="mas contactar-oficina" href="#seccion-oficina">Consultar sobre mi venta</a>
         </article>
         <article class="tres-col">
           <h3>Sé parte del equipo</h3>
